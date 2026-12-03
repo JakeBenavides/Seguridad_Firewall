@@ -6,9 +6,9 @@
 flush ruleset
 
 # Interfaces
-define WAN = "enp0s3"
-define LAN = "enp0s8"
-define DMZ = "enp0s9"
+define WAN = "ens33"
+define LAN = "ens37"
+define DMZ = "ens38"
 
 # Redes y equipos
 define NET_LAN = 192.168.16.0/24
@@ -126,10 +126,7 @@ table ip nat {
     chain prerouting {
         type nat hook prerouting priority dstnat;
 
-        # F01 - HTTP externo redirigido a HTTPS del servidor WEB
-        iifname $WAN tcp dport 80 dnat to $WEB:443
-
-        # F01 - HTTPS externo hacia servidor WEB
+        # F01 - HTTPS externo hacia servidor WEB (solo 443 por mínimo privilegio)
         iifname $WAN tcp dport 443 dnat to $WEB:443
     }
 

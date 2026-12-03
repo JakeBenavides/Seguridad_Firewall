@@ -1,0 +1,207 @@
+================================================================================
+GRUPO 6 - EVIDENCIAS DE PRUEBAS DEL FIREWALL PERIMETRAL (nftables)
+Ejecutor: Santiago Guaman (Parte A)
+Fecha: 2026-12-03
+================================================================================
+
+--------------------------------------------------------------------------------
+ZONA 1: WAN (Equipo Externo - PC Windows VMnet8: 192.168.153.1 -> Firewall WAN: 192.168.153.129)
+--------------------------------------------------------------------------------
+
+[P01] WAN -> DMZ HTTPS 443 vía DNAT (Esperado: PERMITIDO)
+Comando: curl.exe -k -i https://192.168.153.129
+Resultado obtenido:
+HTTP/1.1 200 OK
+Server: nginx/1.28.3 (Ubuntu)
+Date: Thu, 03 Dec 2026 21:39:10 GMT
+Content-Type: text/html
+Content-Length: 307
+Last-Modified: Thu, 03 Dec 2026 19:14:07 GMT
+Connection: keep-alive
+ETag: "6b11bf7f-133"
+Accept-Ranges: bytes
+
+<!DOCTYPE html>
+<html lang="es">
+<head><meta charset="UTF-8"><title>Portal Facultad - Grupo 6</title></head>
+<body>
+  <h1>Portal Institucional HTTPS - Facultad</h1>
+  <p><strong>Grupo 6</strong> | Servidor Web en DMZ (172.16.6.10)</p>
+  <p>Protegido por Firewall Perimetral en nftables.</p>
+</body>
+</html>
+Estado: CUMPLE (PERMITIDO)
+
+[P02] WAN -> Firewall HTTP 80 (Esperado: BLOQUEADO / FW-IN-DROP)
+Comando: curl.exe --max-time 4 http://192.168.153.129
+Resultado obtenido:
+curl: (28) Connection timed out after 4013 milliseconds
+Estado: CUMPLE (BLOQUEADO)
+
+[P03] WAN -> Firewall SSH 22 (Esperado: BLOQUEADO / FW-IN-DROP)
+Comando: ssh -o ConnectTimeout=4 sant@192.168.153.129
+Resultado obtenido:
+ssh: connect to host 192.168.153.129 port 22: Connection timed out
+Estado: CUMPLE (BLOQUEADO)
+
+[P04] WAN -> Firewall ICMP Ping (Esperado: BLOQUEADO / FW-IN-DROP)
+Comando: ping -n 2 192.168.153.129
+Resultado obtenido:
+Haciendo ping a 192.168.153.129 con 32 bytes de datos:
+Tiempo de espera agotado para esta solicitud.
+Tiempo de espera agotado para esta solicitud.
+
+Estadísticas de ping para 192.168.153.129:
+    Paquetes: enviados = 2, recibidos = 0, perdidos = 2
+    (100% perdidos),
+Estado: CUMPLE (BLOQUEADO)
+
+--------------------------------------------------------------------------------
+ZONA 2: LAN (Cliente Interno / Admin - cliente-lan-g6: 192.168.16.10)
+--------------------------------------------------------------------------------
+
+[P05] LAN Admin -> Firewall SSH 22 (Esperado: PERMITIDO - F06)
+Comando: nc -zv -w 3 192.168.16.1 22
+Resultado obtenido:
+Connection to 192.168.16.1 22 port [tcp/ssh] succeeded!
+Estado: CUMPLE (PERMITIDO)
+
+[P06] LAN -> Firewall ICMP Ping (Esperado: PERMITIDO - F16)
+Comando: ping -c 2 192.168.16.1
+Resultado obtenido:
+PING 192.168.16.1 (192.168.16.1) 56(84) bytes of data.
+64 bytes from 192.168.16.1: icmp_seq=1 ttl=64 time=0.781 ms
+64 bytes from 192.168.16.1: icmp_seq=2 ttl=64 time=0.980 ms
+
+--- 192.168.16.1 ping statistics ---
+2 packets transmitted, 2 received, 0% packet loss, time 1049ms
+rtt min/avg/max/mdev = 0.781/0.880/0.980/0.099 ms
+Estado: CUMPLE (PERMITIDO)
+
+[P07] LAN -> DMZ Portal HTTPS 443 (Esperado: PERMITIDO - F08)
+Comando: curl -k -I https://172.16.6.10
+Resultado obtenido:
+HTTP/1.1 200 OK
+Server: nginx/1.28.3 (Ubuntu)
+Date: Thu, 03 Dec 2026 21:45:42 GMT
+Content-Type: text/html
+Content-Length: 307
+Last-Modified: Thu, 03 Dec 2026 19:14:07 GMT
+Connection: keep-alive
+ETag: "6b11bf7f-133"
+Accept-Ranges: bytes
+Estado: CUMPLE (PERMITIDO)
+
+[P08] LAN Admin -> DMZ SSH 22 (Esperado: PERMITIDO - F09)
+Comando: nc -zv -w 3 172.16.6.10 22
+Resultado obtenido:
+Connection to 172.16.6.10 22 port [tcp/ssh] succeeded!
+Estado: CUMPLE (PERMITIDO)
+
+[P09] LAN -> Internet HTTPS + DNS vía NAT (Esperado: PERMITIDO - F11)
+Comando: curl -I --max-time 5 https://example.com
+Resultado obtenido:
+HTTP/2 200
+date: Thu, 03 Dec 2026 21:46:29 GMT
+content-type: text/html; charset=utf-8
+server: cloudflare
+last-modified: Thu, 03 Dec 2026 19:18:49 GMT
+allow: GET, HEAD
+accept-ranges: bytes
+age: 260
+cf-cache-status: HIT
+cf-ray: a645c3ad6d11b6f7-BOG
+alt-svc: h3=":443"; ma=86400
+Estado: CUMPLE (PERMITIDO)
+
+[P10] LAN -> Escaneo nmap a DMZ (Esperado: 22, 80, 443 open; 3306 filtered / FW-FWD-DROP)
+Comando: nmap -Pn -p 22,80,443,3306 172.16.6.10
+Resultado obtenido:
+Starting Nmap 7.98 ( https://nmap.org ) at 2026-12-03 16:46 -0500
+Nmap scan report for 172.16.6.10
+Host is up (0.0019s latency).
+
+PORT     STATE    SERVICE
+22/tcp   open     ssh
+80/tcp   open     http
+443/tcp  open     https
+3306/tcp filtered mysql
+
+Nmap done: 1 IP address (1 host up) scanned in 1.76 seconds
+Estado: CUMPLE (22/80/443 PERMITIDOS, 3306 BLOQUEADO)
+
+--------------------------------------------------------------------------------
+ZONA 3: DMZ (Servidor Web - web-dmz-g6: 172.16.6.10)
+--------------------------------------------------------------------------------
+
+[P11a - OBLIGATORIA] Servidor DMZ comprometido -> LAN ICMP Ping (Esperado: BLOQUEADO - F14 / FW-DMZ-LAN)
+Comando: ping -c 2 -W 2 192.168.16.10
+Resultado obtenido:
+PING 192.168.16.10 (192.168.16.10) 56(84) bytes of data.
+
+--- 192.168.16.10 ping statistics ---
+2 packets transmitted, 0 received, 100% packet loss, time 1021ms
+Estado: CUMPLE (BLOQUEADO)
+
+[P11b - OBLIGATORIA] Servidor DMZ comprometido -> LAN SSH 22 (Esperado: BLOQUEADO - F14 / FW-DMZ-LAN)
+Comando: nc -zv -w 3 192.168.16.10 22
+Resultado obtenido:
+nc: connect to 192.168.16.10 port 22 (tcp) timed out: Operation now in progress
+Estado: CUMPLE (BLOQUEADO)
+
+[P11c - OBLIGATORIA] Servidor DMZ comprometido -> Escaneo nmap a LAN (Esperado: BLOQUEADO - F14 / FW-DMZ-LAN)
+Comando: nmap -Pn -p 22,80,443 192.168.16.10
+Resultado obtenido:
+Starting Nmap 7.98 ( https://nmap.org ) at 2026-12-03 16:50 -0500
+Nmap scan report for 192.168.16.10
+Host is up.
+
+PORT    STATE    SERVICE
+22/tcp  filtered ssh
+80/tcp  filtered http
+443/tcp filtered https
+
+Nmap done: 1 IP address (1 host up) scanned in 3.55 seconds
+Estado: CUMPLE (BLOQUEADO)
+
+[P12] DMZ -> Firewall SSH 22 (Esperado: BLOQUEADO - F07 / FW-IN-DROP)
+Comando: nc -zv -w 3 172.16.6.1 22
+Resultado obtenido:
+nc: connect to 172.16.6.1 port 22 (tcp) timed out: Operation now in progress
+Estado: CUMPLE (BLOQUEADO)
+
+[P13] DMZ -> Internet HTTPS + DNS vía NAT para actualizaciones (Esperado: PERMITIDO - F13)
+Comando: curl -I --max-time 10 https://example.com
+Resultado obtenido:
+HTTP/2 200
+date: Thu, 03 Dec 2026 21:55:00 GMT
+content-type: text/html; charset=utf-8
+age: 5
+server: cloudflare
+last-modified: Thu, 03 Dec 2026 19:18:49 GMT
+allow: GET, HEAD
+accept-ranges: bytes
+cf-cache-status: HIT
+cf-ray: a645d02b0a765d30-MIA
+alt-svc: h3=":443"; ma=86400
+Estado: CUMPLE (PERMITIDO)
+
+--------------------------------------------------------------------------------
+EVIDENCIAS DE REGISTRO Y MONITOREO EN FIREWALL (fw-g6)
+--------------------------------------------------------------------------------
+
+Comando: sudo journalctl -k --no-pager | grep "FW-DMZ-LAN" | tail -n 5
+Resultado obtenido (regla F14: iifname "ens38" oifname "ens37" counter log prefix "FW-DMZ-LAN " drop):
+dic 03 17:01:03 fw-g6 kernel: FW-DMZ-LAN IN=ens38 OUT=ens37 MAC=00:50:56:3a:52:0b:00:0c:29:dc:88:48:08:00 SRC=172.16.6.10 DST=192.168.16.10 LEN=84 TOS=0x00 PREC=0x00 TTL=63 ID=9379 DF PROTO=ICMP TYPE=8 CODE=0 ID=41311 SEQ=1
+dic 03 17:01:04 fw-g6 kernel: FW-DMZ-LAN IN=ens38 OUT=ens37 MAC=00:50:56:3a:52:0b:00:0c:29:dc:88:48:08:00 SRC=172.16.6.10 DST=192.168.16.10 LEN=84 TOS=0x00 PREC=0x00 TTL=63 ID=9673 DF PROTO=ICMP TYPE=8 CODE=0 ID=41311 SEQ=2
+
+Comando: sudo journalctl -k --no-pager | grep "FW-IN-DROP" | tail -n 5
+Resultado obtenido (regla F07 / denegación por defecto en input: DMZ intentando SSH al Firewall):
+dic 03 17:01:39 fw-g6 kernel: FW-IN-DROP IN=ens38 OUT= MAC=00:50:56:3a:52:0b:00:0c:29:dc:88:48:08:00 SRC=172.16.6.10 DST=172.16.6.1 LEN=60 TOS=0x00 PREC=0x00 TTL=64 ID=56810 DF PROTO=TCP SPT=38470 DPT=22 WINDOW=64240 RES=0x00 SYN URGP=0
+dic 03 17:01:40 fw-g6 kernel: FW-IN-DROP IN=ens38 OUT= MAC=00:50:56:3a:52:0b:00:0c:29:dc:88:48:08:00 SRC=172.16.6.10 DST=172.16.6.1 LEN=60 TOS=0x00 PREC=0x00 TTL=64 ID=56811 DF PROTO=TCP SPT=38470 DPT=22 WINDOW=64240 RES=0x00 SYN URGP=0
+dic 03 17:01:41 fw-g6 kernel: FW-IN-DROP IN=ens38 OUT= MAC=00:50:56:3a:52:0b:00:0c:29:dc:88:48:08:00 SRC=172.16.6.10 DST=172.16.6.1 LEN=60 TOS=0x00 PREC=0x00 TTL=64 ID=56812 DF PROTO=TCP SPT=38470 DPT=22 WINDOW=64240 RES=0x00 SYN URGP=0
+
+Contadores verificados tras pruebas (ver ruleset.txt):
+- FW-IN-DROP:  156 packets, 19982 bytes
+- FW-DMZ-LAN:  2 packets, 168 bytes
+- FW-FWD-DROP: 48 packets, 2880 bytes

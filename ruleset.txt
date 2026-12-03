@@ -1,0 +1,46 @@
+table inet filtro {
+	chain input {
+		type filter hook input priority filter; policy drop;
+		ct state established,related accept
+		ct state invalid counter packets 0 bytes 0 log prefix "FW-INVALID " drop
+		iifname "lo" accept
+		iifname "ens37" ip saddr != 192.168.16.0/24 counter packets 0 bytes 0 log prefix "FW-SPOOF-LAN " drop
+		iifname "ens38" ip saddr != 172.16.6.0/24 counter packets 0 bytes 0 log prefix "FW-SPOOF-DMZ " drop
+		iifname "ens37" ip saddr 192.168.16.10 tcp dport 22 accept
+		iifname "ens37" icmp type echo-request limit rate 5/second burst 5 packets accept
+		counter packets 156 bytes 19982 log prefix "FW-IN-DROP " drop
+	}
+
+	chain forward {
+		type filter hook forward priority filter; policy drop;
+		ct state established,related accept
+		ct state invalid counter packets 0 bytes 0 log prefix "FW-INVALID " drop
+		iifname "ens37" ip saddr != 192.168.16.0/24 counter packets 0 bytes 0 log prefix "FW-SPOOF-LAN " drop
+		iifname "ens38" ip saddr != 172.16.6.0/24 counter packets 0 bytes 0 log prefix "FW-SPOOF-DMZ " drop
+		iifname "ens37" oifname "ens33" tcp dport 53 accept
+		iifname "ens37" oifname "ens33" udp dport 53 accept
+		iifname "ens37" oifname "ens33" tcp dport { 80, 443 } accept
+		iifname "ens37" oifname "ens38" ip daddr 172.16.6.10 tcp dport { 80, 443 } accept
+		iifname "ens37" oifname "ens38" ip saddr 192.168.16.10 ip daddr 172.16.6.10 tcp dport 22 accept
+		iifname "ens33" oifname "ens38" ip daddr 172.16.6.10 tcp dport 443 ct state new accept
+		iifname "ens38" oifname "ens33" udp dport 53 accept
+		iifname "ens38" oifname "ens33" tcp dport { 53, 80, 443 } accept
+		iifname "ens38" oifname "ens37" counter packets 2 bytes 168 log prefix "FW-DMZ-LAN " drop
+		counter packets 48 bytes 2880 log prefix "FW-FWD-DROP " drop
+	}
+
+	chain output {
+		type filter hook output priority filter; policy accept;
+	}
+}
+table ip nat {
+	chain prerouting {
+		type nat hook prerouting priority dstnat; policy accept;
+		iifname "ens33" tcp dport 443 dnat to 172.16.6.10:443
+	}
+
+	chain postrouting {
+		type nat hook postrouting priority srcnat; policy accept;
+		oifname "ens33" masquerade
+	}
+}
