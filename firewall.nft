@@ -1,0 +1,146 @@
+#!/usr/sbin/nft -f
+# Grupo 6 - Firewall perimetral con DMZ
+# Interfaces verificadas mediante ip -br a
+# Política: denegación por defecto y mínimo privilegio
+
+flush ruleset
+
+# Interfaces
+define WAN = "enp0s3"
+define LAN = "enp0s8"
+define DMZ = "enp0s9"
+
+# Redes y equipos
+define NET_LAN = 192.168.16.0/24
+define NET_DMZ = 172.16.6.0/24
+define WEB = 172.16.6.10
+define ADMIN = 192.168.16.10
+
+# ==========================================
+# TABLA DE FILTRADO
+# ==========================================
+
+table inet filtro {
+
+    # --------------------------------------
+    # INPUT: tráfico dirigido al firewall
+    # --------------------------------------
+
+    chain input {
+        type filter hook input priority filter; policy drop;
+
+        # F17 - Permitir conexiones establecidas y relacionadas
+        ct state established,related accept
+
+        # F18 - Bloquear paquetes inválidos
+        ct state invalid counter log prefix "FW-INVALID " drop
+
+        # Permitir tráfico local
+        iifname "lo" accept
+
+        # F19 - Antispoofing LAN
+        iifname $LAN ip saddr != $NET_LAN counter log prefix "FW-SPOOF-LAN " drop
+
+        # F19 - Antispoofing DMZ
+        iifname $DMZ ip saddr != $NET_DMZ counter log prefix "FW-SPOOF-DMZ " drop
+
+        # F06 - SSH al firewall únicamente desde ADMIN por LAN
+        iifname $LAN ip saddr $ADMIN tcp dport 22 accept
+
+        # F16 - Permitir ping al firewall desde LAN (máximo 5/s)
+        iifname $LAN icmp type echo-request limit rate 5/second accept
+
+        # F02, F03, F07, F15, F20 - Registrar y bloquear lo demás
+        counter log prefix "FW-IN-DROP " drop
+    }
+
+    # --------------------------------------
+    # FORWARD: tráfico entre redes
+    # --------------------------------------
+
+    chain forward {
+        type filter hook forward priority filter; policy drop;
+
+        # F17 - Permitir conexiones establecidas y relacionadas
+        ct state established,related accept
+
+        # F18 - Bloquear paquetes inválidos
+        ct state invalid counter log prefix "FW-INVALID " drop
+
+        # F19 - Antispoofing LAN
+        iifname $LAN ip saddr != $NET_LAN counter log prefix "FW-SPOOF-LAN " drop
+
+        # F19 - Antispoofing DMZ
+        iifname $DMZ ip saddr != $NET_DMZ counter log prefix "FW-SPOOF-DMZ " drop
+
+        # F11 - LAN hacia Internet: DNS TCP
+        iifname $LAN oifname $WAN tcp dport 53 accept
+
+        # F11 - LAN hacia Internet: DNS UDP
+        iifname $LAN oifname $WAN udp dport 53 accept
+
+        # F11 - LAN hacia Internet: HTTP y HTTPS
+        iifname $LAN oifname $WAN tcp dport { 80, 443 } accept
+
+        # F08 - LAN hacia servidor WEB: HTTP y HTTPS
+        iifname $LAN oifname $DMZ ip daddr $WEB tcp dport { 80, 443 } accept
+
+        # F09 - ADMIN hacia servidor WEB: SSH
+        iifname $LAN oifname $DMZ ip saddr $ADMIN ip daddr $WEB tcp dport 22 accept
+
+        # F01 - WAN hacia servidor WEB: HTTPS (DNAT)
+        iifname $WAN oifname $DMZ ip daddr $WEB tcp dport 443 ct state new accept
+
+        # F13 - DMZ hacia Internet: DNS UDP
+        iifname $DMZ oifname $WAN udp dport 53 accept
+
+        # F13 - DMZ hacia Internet: DNS TCP, HTTP y HTTPS
+        iifname $DMZ oifname $WAN tcp dport { 53, 80, 443 } accept
+
+        # F14 - Bloquear conexiones iniciadas desde DMZ hacia LAN
+        iifname $DMZ oifname $LAN counter log prefix "FW-DMZ-LAN " drop
+
+        # F04, F05, F10, F12, F20 - Registrar y bloquear lo demás
+        counter log prefix "FW-FWD-DROP " drop
+    }
+
+    # --------------------------------------
+    # OUTPUT: tráfico originado por firewall
+    # --------------------------------------
+
+    chain output {
+        type filter hook output priority filter; policy accept;
+    }
+}
+
+# ==========================================
+# TABLA NAT
+# ==========================================
+
+table ip nat {
+
+    # --------------------------------------
+    # DNAT: conexiones entrantes
+    # --------------------------------------
+
+    chain prerouting {
+        type nat hook prerouting priority dstnat;
+
+        # F01 - HTTP externo redirigido a HTTPS del servidor WEB
+        iifname $WAN tcp dport 80 dnat to $WEB:443
+
+        # F01 - HTTPS externo hacia servidor WEB
+        iifname $WAN tcp dport 443 dnat to $WEB:443
+    }
+
+    # --------------------------------------
+    # SNAT: salida hacia Internet
+    # --------------------------------------
+
+    chain postrouting {
+        type nat hook postrouting priority srcnat;
+
+        # F11 y F13 - NAT para salida de LAN y DMZ
+        oifname $WAN masquerade
+    }
+}
