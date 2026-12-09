@@ -2,118 +2,122 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <title>Grupo 6 - Informe Firewall Perimetral con DMZ en nftables</title>
+  <title>G6_S10_Informe - Firewall perimetral con DMZ en nftables</title>
   <style>
     @page {
       size: A4;
-      margin: 18mm 16mm 18mm 16mm;
+      margin: 16mm 16mm 16mm 16mm;
     }
     body {
-      font-family: "Segoe UI", Arial, sans-serif;
-      font-size: 10.2pt;
-      line-height: 1.45;
-      color: #1f2937;
+      font-family: Calibri, "Segoe UI", Arial, sans-serif;
+      font-size: 10.5pt;
+      line-height: 1.4;
+      color: #222222;
       margin: 0;
       padding: 0;
     }
-    .cover {
-      border: 2px solid #1e3a8a;
-      border-radius: 10px;
-      padding: 28px 30px;
-      margin-bottom: 22px;
-      background: linear-gradient(135deg, #eff6ff 0%, #ffffff 65%);
-    }
-    .cover .tag {
-      display: inline-block;
-      background: #1e3a8a;
-      color: #ffffff;
-      font-size: 8.8pt;
-      font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 4px;
-      letter-spacing: 0.5px;
-      text-transform: uppercase;
-      margin-bottom: 10px;
-    }
-    .cover h1 {
-      margin: 6px 0 8px 0;
-      font-size: 20pt;
-      color: #0f172a;
-      border: none;
-      padding: 0;
-    }
-    .cover .subtitle {
-      font-size: 11pt;
-      color: #334155;
-      margin-bottom: 18px;
-    }
-    .meta-grid {
+    /* Encabezado oficial EPN FIS idéntico a la plantilla */
+    .epn-header {
       width: 100%;
       border-collapse: collapse;
-      margin-top: 10px;
+      border-bottom: 1.5px solid #808080;
+      margin-bottom: 14px;
     }
-    .meta-grid td {
-      padding: 6px 10px;
-      border: 1px solid #cbd5e1;
-      background: #ffffff;
-      font-size: 9.5pt;
+    .epn-header td {
+      border: none;
+      padding: 0 0 6px 0;
+      vertical-align: middle;
     }
-    .meta-grid td.label {
-      width: 28%;
+    .epn-header img {
+      height: 46px;
+    }
+    .epn-header .hdr-right {
+      text-align: right;
+    }
+    .epn-header .hdr-course {
       font-weight: 700;
-      background: #f1f5f9;
-      color: #1e293b;
+      font-size: 9.5pt;
+      color: #404040;
+    }
+    .epn-header .hdr-sub {
+      font-size: 8.5pt;
+      color: #6E6E6E;
+    }
+    .doc-kicker {
+      font-size: 11pt;
+      font-weight: 700;
+      color: #1F4E79;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      margin: 4px 0 2px 0;
+    }
+    .doc-title {
+      font-size: 19pt;
+      font-weight: 700;
+      color: #1B2430;
+      margin: 0 0 12px 0;
     }
     h1 {
-      font-size: 14pt;
-      color: #1e3a8a;
-      border-bottom: 2px solid #1e3a8a;
-      padding-bottom: 4px;
-      margin-top: 22px;
-      margin-bottom: 10px;
+      font-size: 13pt;
+      color: #1F4E79;
+      border-bottom: 1.5px solid #1F4E79;
+      padding-bottom: 3px;
+      margin-top: 18px;
+      margin-bottom: 8px;
       page-break-after: avoid;
     }
     h2 {
-      font-size: 11.2pt;
-      color: #0f172a;
-      margin-top: 14px;
-      margin-bottom: 6px;
+      font-size: 11pt;
+      color: #2C3E50;
+      margin-top: 12px;
+      margin-bottom: 5px;
       page-break-after: avoid;
     }
+    .resp {
+      font-size: 9.5pt;
+      color: #4B5563;
+      margin: 0 0 8px 0;
+    }
     p {
-      margin: 6px 0;
+      margin: 5px 0;
       text-align: justify;
     }
     ul, ol {
-      margin: 6px 0 10px 18px;
+      margin: 5px 0 9px 18px;
       padding: 0;
     }
     li {
       margin-bottom: 4px;
     }
-    table {
+    table.std {
       width: 100%;
       border-collapse: collapse;
-      margin: 10px 0 14px 0;
-      font-size: 8.6pt;
+      margin: 8px 0 12px 0;
+      font-size: 9pt;
     }
-    th, td {
-      border: 1px solid #cbd5e1;
-      padding: 5px 6px;
+    table.std th, table.std td {
+      border: 1px solid #BFBFBF;
+      padding: 5px 7px;
       text-align: left;
       vertical-align: top;
     }
-    th {
-      background: #1e3a8a;
-      color: #ffffff;
-      font-weight: 600;
+    table.std th {
+      background: #1F4E79;
+      color: #FFFFFF;
+      font-weight: 700;
     }
-    tr:nth-child(even) td {
-      background: #f8fafc;
+    table.std td.lbl {
+      width: 32%;
+      background: #EEF3F8;
+      font-weight: 700;
+      color: #1B2430;
+    }
+    table.std tr:nth-child(even) td:not(.lbl) {
+      background: #F9FAFB;
     }
     .badge-allow {
       display: inline-block;
-      background: #dcfce7;
+      background: #E7F6EC;
       color: #166534;
       font-weight: 700;
       padding: 1px 6px;
@@ -122,78 +126,84 @@
     }
     .badge-drop {
       display: inline-block;
-      background: #fee2e2;
-      color: #991b1b;
+      background: #FDECEC;
+      color: #991B1B;
       font-weight: 700;
       padding: 1px 6px;
       border-radius: 3px;
       font-size: 8pt;
     }
-    .callout {
-      border-left: 4px solid #dc2626;
-      background: #fef2f2;
-      padding: 10px 12px;
-      margin: 10px 0;
-      border-radius: 0 6px 6px 0;
+    .callout-red {
+      border-left: 3.5px solid #991B1B;
+      background: #FEF2F2;
+      padding: 8px 11px;
+      margin: 8px 0 10px 0;
       font-size: 9.5pt;
     }
-    .callout-info {
-      border-left: 4px solid #2563eb;
-      background: #eff6ff;
-      padding: 10px 12px;
-      margin: 10px 0;
-      border-radius: 0 6px 6px 0;
+    .callout-blue {
+      border-left: 3.5px solid #1F4E79;
+      background: #F0F5FA;
+      padding: 8px 11px;
+      margin: 8px 0 10px 0;
       font-size: 9.5pt;
     }
     pre {
-      background: #0f172a;
-      color: #e2e8f0;
-      padding: 10px 12px;
-      border-radius: 6px;
+      background: #141A22;
+      color: #E6EDF3;
+      padding: 9px 11px;
+      border-radius: 4px;
       font-family: Consolas, "Courier New", monospace;
       font-size: 7.8pt;
       line-height: 1.35;
       white-space: pre-wrap;
       word-break: break-all;
-      margin: 8px 0 12px 0;
+      margin: 6px 0 10px 0;
     }
     code {
       font-family: Consolas, "Courier New", monospace;
-      font-size: 8.8pt;
-      background: #f1f5f9;
-      padding: 1px 4px;
-      border-radius: 3px;
-      color: #0f172a;
+      font-size: 8.6pt;
+      background: #F1F5F9;
+      padding: 1px 3px;
+      border-radius: 2px;
+      color: #111827;
     }
     .diagram-box {
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      padding: 12px;
-      background: #ffffff;
+      border: 1px solid #BFBFBF;
+      padding: 10px;
+      background: #FFFFFF;
       text-align: center;
-      margin: 10px 0 14px 0;
+      margin: 8px 0 10px 0;
       page-break-inside: avoid;
     }
     .capture-box {
-      border: 1px solid #cbd5e1;
-      border-radius: 6px;
-      padding: 8px;
-      margin: 10px 0 14px 0;
+      border: 1px solid #BFBFBF;
+      padding: 7px;
+      margin: 8px 0 12px 0;
       text-align: center;
-      background: #f8fafc;
+      background: #FAFAFA;
       page-break-inside: avoid;
     }
     .capture-box img {
       max-width: 100%;
-      max-height: 300px;
-      border-radius: 4px;
-      border: 1px solid #94a3b8;
+      max-height: 270px;
+      border: 1px solid #CBD5E1;
     }
-    .capture-caption {
-      font-size: 8.6pt;
-      color: #475569;
-      margin-top: 6px;
-      font-weight: 600;
+    .fig-cap {
+      font-size: 8.8pt;
+      color: #374151;
+      margin-top: 5px;
+      font-weight: 700;
+    }
+    .checklist {
+      list-style: none;
+      margin-left: 4px;
+    }
+    .checklist li {
+      margin-bottom: 4px;
+      font-size: 9.8pt;
+    }
+    .sig-row td {
+      height: 30px;
     }
     .page-break {
       page-break-before: always;
@@ -202,103 +212,132 @@
 </head>
 <body>
 
-  <!-- PORTADA -->
-  <div class="cover">
-    <div class="tag">Semana 10 · 5.1 Seguridad de redes · 5.2 Firewall · Actividad Grupal</div>
-    <h1>Firewall Perimetral con DMZ en nftables</h1>
-    <div class="subtitle">Diseño, implementación, registro, monitoreo y auditoría de seguridad para la publicación del portal HTTPS de la facultad</div>
-    <table class="meta-grid">
+  <!-- ENCABEZADO OFICIAL EPN FIS -->
+  <table class="epn-header">
+    <tr>
+      <td><img src="capturas/logo_epn_fis.png" alt="EPN FIS"></td>
+      <td class="hdr-right">
+        <div class="hdr-course">Tecnologías de Seguridad (ICCD643)</div>
+        <div class="hdr-sub">Proyecto grupal · Firewall perimetral con DMZ en nftables · Semana 10</div>
+      </td>
+    </tr>
+  </table>
+
+  <div class="doc-kicker">INFORME DEL PROYECTO GRUPAL</div>
+  <div class="doc-title">Firewall perimetral con DMZ en nftables</div>
+
+  <!-- TABLA DE DATOS GENERALES (ESTILO PLANTILLA EPN) -->
+  <table class="std">
+    <tr><td class="lbl">Asignatura</td><td>Tecnologías de Seguridad (ICCD643)</td></tr>
+    <tr><td class="lbl">Equipo</td><td><strong>Grupo 6 (G6)</strong></td></tr>
+    <tr><td class="lbl">Direccionamiento del grupo</td><td>LAN <code>192.168.16.0/24</code> · DMZ <code>172.16.6.0/24</code> · WAN <code>192.168.153.0/24</code> (NAT VMware <code>VMnet8</code>)</td></tr>
+    <tr><td class="lbl">Docente</td><td>Ing. Henry Marcelo Recalde, MSc.</td></tr>
+    <tr><td class="lbl">Periodo académico</td><td>2026-B</td></tr>
+    <tr><td class="lbl">Defensa del proyecto</td><td>Sesión 2 de la semana 10 (jueves 03/12/2026), máximo 10 minutos</td></tr>
+    <tr><td class="lbl">Archivo entregable</td><td><code>G6_S10_Firewall.zip</code></td></tr>
+  </table>
+
+  <h2>Integrantes y roles</h2>
+  <table class="std">
+    <thead>
       <tr>
-        <td class="label">Equipo</td>
-        <td><strong>Grupo 6</strong></td>
+        <th style="width:7%;">N.º</th>
+        <th style="width:28%;">Apellidos y nombres</th>
+        <th style="width:30%;">Correo institucional</th>
+        <th style="width:35%;">Rol</th>
       </tr>
+    </thead>
+    <tbody>
+      <tr><td>1</td><td>Guaman Santiago</td><td><code>santiago.guaman@epn.edu.ec</code></td><td>Arquitecto de red y ejecutor de pruebas (Parte A)</td></tr>
+      <tr><td>2</td><td>Benavides Jake</td><td><code>jake.benavides@epn.edu.ec</code></td><td>Administrador del firewall — reglas <code>nftables</code> (Parte B)</td></tr>
+      <tr><td>3</td><td>Lugmaña Leonardo</td><td><code>leonardo.lugmana@epn.edu.ec</code></td><td>Analista de políticas, coordinador e informe (Parte C)</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Plan de la defensa (máximo 10 minutos)</h2>
+  <table class="std">
+    <thead>
       <tr>
-        <td class="label">Integrantes y Roles</td>
-        <td>
-          <strong>Santiago Guaman (Parte A):</strong> Arquitecto de red y ejecutor de pruebas<br>
-          <strong>Jake Benavides (Parte B):</strong> Administrador del firewall (reglas <code>nftables</code>)<br>
-          <strong>Leonardo Lugmaña (Parte C):</strong> Analista de políticas, coordinador e informe
-        </td>
+        <th style="width:58%;">Parte</th>
+        <th style="width:27%;">Presenta</th>
+        <th style="width:15%;">Tiempo</th>
       </tr>
-      <tr>
-        <td class="label">Direccionamiento Grupo 6</td>
-        <td>LAN <code>192.168.16.0/24</code> · DMZ <code>172.16.6.0/24</code> · WAN <code>192.168.153.0/24</code> (NAT VMware <code>VMnet8</code>)</td>
-      </tr>
-      <tr>
-        <td class="label">Entorno</td>
-        <td>VMware Workstation · Ubuntu 26.04 Desktop (<code>fw-g6</code>, <code>web-dmz-g6</code>, <code>cliente-lan-g6</code>) + PC Windows (WAN)</td>
-      </tr>
-      <tr>
-        <td class="label">Fecha</td>
-        <td>03 de diciembre de 2026</td>
-      </tr>
-    </table>
-  </div>
+    </thead>
+    <tbody>
+      <tr><td>Diseño: diagrama de zonas y matriz de flujos</td><td>Leonardo Lugmaña</td><td>2 min</td></tr>
+      <tr><td>Reglas: <code>nft list ruleset</code> explicado cadena por cadena</td><td>Jake Benavides</td><td>2 min</td></tr>
+      <tr><td>Pruebas en vivo: 3 filas elegidas por el comité</td><td>Santiago Guaman</td><td>3 min</td></tr>
+      <tr><td>Registro: intento bloqueado en el log y su contador</td><td>Santiago Guaman</td><td>1 min</td></tr>
+      <tr><td>Preguntas del comité a un integrante al azar</td><td>Todos</td><td>2 min</td></tr>
+    </tbody>
+  </table>
 
   <!-- SECCIÓN 1: DISEÑO DE LA RED -->
-  <h1>1. Diseño de la Red y Topología</h1>
+  <h1 class="page-break">1. Diseño de la red</h1>
+  <div class="resp"><strong>Responsable:</strong> Santiago Guaman (Arquitecto de red) y Leonardo Lugmaña (Diagrama)</div>
   <p>
-    Para separar el portal institucional HTTPS de los equipos administrativos de la facultad se implementó una arquitectura perimetral de <strong>tres zonas</strong>: Internet (<strong>WAN</strong>), red administrativa interna (<strong>LAN</strong>) y zona desmilitarizada (<strong>DMZ</strong>). Las redes LAN y DMZ operan en segmentos aislados de VMware (<code>RED_LAN_G6</code> y <code>RED_DMZ_G6</code>), garantizando que <strong>todo el tráfico entre zonas atraviese obligatoriamente el firewall <code>fw-g6</code></strong> con <code>net.ipv4.ip_forward=1</code>.
+    La arquitectura separa el portal institucional HTTPS de los equipos administrativos mediante tres zonas: Internet (<strong>WAN</strong>), red administrativa interna (<strong>LAN</strong>, <code>192.168.16.0/24</code>) y zona desmilitarizada (<strong>DMZ</strong>, <code>172.16.6.0/24</code>). Las redes LAN y DMZ utilizan segmentos privados independientes en VMware (<code>RED_LAN_G6</code> y <code>RED_DMZ_G6</code>), garantizando que toda comunicación entre zonas pase obligatoriamente por el firewall <code>fw-g6</code> (<code>net.ipv4.ip_forward=1</code>).
   </p>
 
   <div class="diagram-box">
-    <svg viewBox="0 0 760 300" width="100%" xmlns="http://www.w3.org/2000/svg" style="font-family: Segoe UI, Arial, sans-serif;">
-      <!-- ZONA WAN -->
-      <rect x="10" y="15" width="205" height="125" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
-      <text x="112" y="34" text-anchor="middle" font-size="11" font-weight="bold" fill="#92400e">ZONA WAN (Internet / VMnet8)</text>
-      <text x="112" y="48" text-anchor="middle" font-size="9" fill="#78350f">Subred: 192.168.153.0/24</text>
-      <rect x="28" y="60" width="170" height="65" rx="6" fill="#ffffff" stroke="#d97706" stroke-width="1.5"/>
-      <text x="113" y="79" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#0f172a">Equipo Externo (PC Windows)</text>
-      <text x="113" y="95" text-anchor="middle" font-size="9.5" fill="#334155">IP: 192.168.153.1 (VMnet8)</text>
-      <text x="113" y="111" text-anchor="middle" font-size="8.5" fill="#64748b">Simula usuario de Internet</text>
+    <svg viewBox="0 0 760 285" width="100%" xmlns="http://www.w3.org/2000/svg" style="font-family: Calibri, Segoe UI, Arial, sans-serif;">
+      <!-- WAN -->
+      <rect x="10" y="15" width="205" height="120" rx="6" fill="#FEF5E7" stroke="#92400E" stroke-width="1.8"/>
+      <text x="112" y="34" text-anchor="middle" font-size="11" font-weight="bold" fill="#92400E">ZONA WAN (VMnet8 NAT)</text>
+      <text x="112" y="48" text-anchor="middle" font-size="9" fill="#78350F">Subred: 192.168.153.0/24</text>
+      <rect x="26" y="58" width="173" height="64" rx="5" fill="#FFFFFF" stroke="#92400E" stroke-width="1"/>
+      <text x="112" y="76" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#1B2430">Equipo Externo (PC Windows)</text>
+      <text x="112" y="92" text-anchor="middle" font-size="9.5" fill="#334155">IP: 192.168.153.1 (VMnet8)</text>
+      <text x="112" y="108" text-anchor="middle" font-size="8.5" fill="#64748B">Simula usuario externo en Internet</text>
 
-      <!-- FIREWALL CENTRAL -->
-      <rect x="265" y="75" width="230" height="155" rx="10" fill="#dbeafe" stroke="#1e3a8a" stroke-width="2.5"/>
-      <text x="380" y="98" text-anchor="middle" font-size="12" font-weight="bold" fill="#1e3a8a">FIREWALL PERIMETRAL (fw-g6)</text>
-      <text x="380" y="113" text-anchor="middle" font-size="9" fill="#1e40af">Ubuntu 26.04 · nftables · ip_forward=1</text>
-      <rect x="280" y="123" width="200" height="28" rx="4" fill="#ffffff" stroke="#2563eb"/>
-      <text x="380" y="141" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#0f172a">WAN (ens33): 192.168.153.129/24</text>
-      <rect x="280" y="157" width="200" height="28" rx="4" fill="#ffffff" stroke="#16a34a"/>
-      <text x="380" y="175" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#0f172a">LAN (ens37): 192.168.16.1/24</text>
-      <rect x="280" y="191" width="200" height="28" rx="4" fill="#ffffff" stroke="#dc2626"/>
-      <text x="380" y="209" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#0f172a">DMZ (ens38): 172.16.6.1/24</text>
+      <!-- FIREWALL -->
+      <rect x="265" y="65" width="230" height="158" rx="8" fill="#E8F0F8" stroke="#1F4E79" stroke-width="2.2"/>
+      <text x="380" y="88" text-anchor="middle" font-size="12" font-weight="bold" fill="#1F4E79">FIREWALL (fw-g6)</text>
+      <text x="380" y="102" text-anchor="middle" font-size="9" fill="#334155">Ubuntu 26.04 · nftables · ip_forward=1</text>
+      <rect x="280" y="112" width="200" height="29" rx="4" fill="#FFFFFF" stroke="#92400E"/>
+      <text x="380" y="131" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#1B2430">WAN (ens33): 192.168.153.129/24</text>
+      <rect x="280" y="147" width="200" height="29" rx="4" fill="#FFFFFF" stroke="#166534"/>
+      <text x="380" y="166" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#1B2430">LAN (ens37): 192.168.16.1/24</text>
+      <rect x="280" y="182" width="200" height="29" rx="4" fill="#FFFFFF" stroke="#991B1B"/>
+      <text x="380" y="201" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#1B2430">DMZ (ens38): 172.16.6.1/24</text>
 
-      <!-- ZONA LAN -->
-      <rect x="545" y="15" width="205" height="125" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+      <!-- LAN -->
+      <rect x="545" y="15" width="205" height="120" rx="6" fill="#E7F6EC" stroke="#166534" stroke-width="1.8"/>
       <text x="647" y="34" text-anchor="middle" font-size="11" font-weight="bold" fill="#166534">ZONA LAN (RED_LAN_G6)</text>
-      <text x="647" y="48" text-anchor="middle" font-size="9" fill="#14532d">Subred: 192.168.16.0/24</text>
-      <rect x="562" y="60" width="170" height="68" rx="6" fill="#ffffff" stroke="#16a34a" stroke-width="1.5"/>
-      <text x="647" y="77" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#0f172a">Cliente Admin (cliente-lan-g6)</text>
-      <text x="647" y="92" text-anchor="middle" font-size="9.5" fill="#334155">ens33: 192.168.16.10/24</text>
-      <text x="647" y="106" text-anchor="middle" font-size="8.8" fill="#475569">GW: 192.168.16.1 · DNS: 8.8.8.8</text>
-      <text x="647" y="120" text-anchor="middle" font-size="8.2" fill="#166534">Único equipo autorizado SSH al FW</text>
+      <text x="647" y="48" text-anchor="middle" font-size="9" fill="#14532D">Subred: 192.168.16.0/24</text>
+      <rect x="561" y="58" width="173" height="66" rx="5" fill="#FFFFFF" stroke="#166534" stroke-width="1"/>
+      <text x="647" y="75" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#1B2430">cliente-lan-g6 (Admin)</text>
+      <text x="647" y="90" text-anchor="middle" font-size="9.5" fill="#334155">ens33: 192.168.16.10/24</text>
+      <text x="647" y="104" text-anchor="middle" font-size="8.5" fill="#475569">GW: 192.168.16.1 · DNS: 8.8.8.8</text>
+      <text x="647" y="117" text-anchor="middle" font-size="8" fill="#166534">Único equipo autorizado SSH al FW</text>
 
-      <!-- ZONA DMZ -->
-      <rect x="545" y="160" width="205" height="125" rx="8" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
-      <text x="647" y="179" text-anchor="middle" font-size="11" font-weight="bold" fill="#991b1b">ZONA DMZ (RED_DMZ_G6)</text>
-      <text x="647" y="193" text-anchor="middle" font-size="9" fill="#7f1d1d">Subred: 172.16.6.0/24</text>
-      <rect x="562" y="205" width="170" height="68" rx="6" fill="#ffffff" stroke="#dc2626" stroke-width="1.5"/>
-      <text x="647" y="222" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#0f172a">Servidor Web (web-dmz-g6)</text>
-      <text x="647" y="237" text-anchor="middle" font-size="9.5" fill="#334155">ens33: 172.16.6.10/24</text>
-      <text x="647" y="251" text-anchor="middle" font-size="8.8" fill="#475569">GW: 172.16.6.1 · DNS: 8.8.8.8</text>
-      <text x="647" y="265" text-anchor="middle" font-size="8.2" fill="#991b1b">nginx HTTPS 443/tcp (DNAT WAN)</text>
+      <!-- DMZ -->
+      <rect x="545" y="152" width="205" height="120" rx="6" fill="#FDECEC" stroke="#991B1B" stroke-width="1.8"/>
+      <text x="647" y="171" text-anchor="middle" font-size="11" font-weight="bold" fill="#991B1B">ZONA DMZ (RED_DMZ_G6)</text>
+      <text x="647" y="185" text-anchor="middle" font-size="9" fill="#7F1D1D">Subred: 172.16.6.0/24</text>
+      <rect x="561" y="195" width="173" height="66" rx="5" fill="#FFFFFF" stroke="#991B1B" stroke-width="1"/>
+      <text x="647" y="212" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#1B2430">web-dmz-g6 (Portal)</text>
+      <text x="647" y="227" text-anchor="middle" font-size="9.5" fill="#334155">ens33: 172.16.6.10/24</text>
+      <text x="647" y="241" text-anchor="middle" font-size="8.5" fill="#475569">GW: 172.16.6.1 · DNS: 8.8.8.8</text>
+      <text x="647" y="254" text-anchor="middle" font-size="8" fill="#991B1B">nginx HTTPS 443/tcp (DNAT WAN)</text>
 
-      <!-- FLECHAS -->
-      <line x1="215" y1="92" x2="265" y2="137" stroke="#d97706" stroke-width="2.5"/>
-      <line x1="495" y1="171" x2="545" y2="92" stroke="#16a34a" stroke-width="2.5"/>
-      <line x1="495" y1="205" x2="545" y2="225" stroke="#dc2626" stroke-width="2.5"/>
+      <!-- CONECTORES -->
+      <line x1="215" y1="88" x2="265" y2="126" stroke="#92400E" stroke-width="2.2"/>
+      <line x1="495" y1="162" x2="545" y2="88" stroke="#166534" stroke-width="2.2"/>
+      <line x1="495" y1="196" x2="545" y2="215" stroke="#991B1B" stroke-width="2.2"/>
 
-      <!-- NOTA AISLAMIENTO -->
-      <rect x="10" y="175" width="225" height="95" rx="6" fill="#f8fafc" stroke="#64748b" stroke-dasharray="4,3"/>
-      <text x="20" y="195" font-size="9.5" font-weight="bold" fill="#0f172a">Reglas clave del perímetro:</text>
-      <text x="20" y="212" font-size="8.8" fill="#166534">• WAN → DMZ:443 (DNAT HTTPS)</text>
-      <text x="20" y="227" font-size="8.8" fill="#166534">• LAN/DMZ → WAN (SNAT Masquerade)</text>
-      <text x="20" y="242" font-size="8.8" fill="#166534">• Admin LAN → FW:22 y DMZ:22 (SSH)</text>
-      <text x="20" y="257" font-size="8.8" font-weight="bold" fill="#dc2626">• DMZ → LAN: BLOQUEADO (FW-DMZ-LAN)</text>
+      <!-- CAJA DE REGLAS CLAVE -->
+      <rect x="10" y="162" width="225" height="106" rx="5" fill="#F9FAFB" stroke="#64748B" stroke-dasharray="4,3"/>
+      <text x="20" y="182" font-size="9.5" font-weight="bold" fill="#1B2430">Controles perimetrales activos:</text>
+      <text x="20" y="200" font-size="8.8" fill="#166534">• WAN → DMZ:443 (DNAT HTTPS)</text>
+      <text x="20" y="217" font-size="8.8" fill="#166534">• LAN/DMZ → WAN (SNAT Masquerade)</text>
+      <text x="20" y="234" font-size="8.8" fill="#166534">• Admin LAN → FW:22 y DMZ:22 (SSH)</text>
+      <text x="20" y="252" font-size="8.8" font-weight="bold" fill="#991B1B">• DMZ → LAN: BLOQUEADO (FW-DMZ-LAN)</text>
     </svg>
+    <div class="fig-cap">Figura 1. Diagrama de red de tres zonas, direccionamiento IP, interfaces y puertas de enlace del Grupo 6.</div>
   </div>
 
-  <table>
+  <table class="std">
     <thead>
       <tr>
         <th>Máquina / Hostname</th>
@@ -306,164 +345,116 @@
         <th>Interfaz(ces)</th>
         <th>Dirección IP / Máscara</th>
         <th>Puerta de enlace</th>
-        <th>Función principal</th>
+        <th>Función</th>
       </tr>
     </thead>
     <tbody>
-      <tr>
-        <td><strong>PC Windows</strong> (Anfitrión)</td>
-        <td>WAN</td>
-        <td><code>VMnet8</code></td>
-        <td><code>192.168.153.1/24</code></td>
-        <td>—</td>
-        <td>Simula usuario externo en Internet</td>
-      </tr>
-      <tr>
-        <td><strong>G6-Firewall</strong> (<code>fw-g6</code>)</td>
-        <td>WAN / LAN / DMZ</td>
-        <td><code>ens33</code> (WAN)<br><code>ens37</code> (LAN)<br><code>ens38</code> (DMZ)</td>
-        <td><code>192.168.153.129/24</code><br><code>192.168.16.1/24</code><br><code>172.16.6.1/24</code></td>
-        <td>DHCP VMware NAT (WAN)</td>
-        <td>Enrutador (<code>ip_forward=1</code>), firewall <code>nftables</code>, DNAT y SNAT</td>
-      </tr>
-      <tr>
-        <td><strong>G6-Web-DMZ</strong> (<code>web-dmz-g6</code>)</td>
-        <td>DMZ</td>
-        <td><code>ens33</code></td>
-        <td><code>172.16.6.10/24</code></td>
-        <td><code>172.16.6.1</code></td>
-        <td>Servidor web <code>nginx</code> con portal HTTPS (<code>443/tcp</code>) y certificado SSL</td>
-      </tr>
-      <tr>
-        <td><strong>G6-Cliente-LAN</strong> (<code>cliente-lan-g6</code>)</td>
-        <td>LAN</td>
-        <td><code>ens33</code></td>
-        <td><code>192.168.16.10/24</code></td>
-        <td><code>192.168.16.1</code></td>
-        <td>Equipo administrativo; único autorizado para SSH al firewall y a la DMZ</td>
-      </tr>
+      <tr><td><strong>PC Windows</strong></td><td>WAN</td><td><code>VMnet8</code></td><td><code>192.168.153.1/24</code></td><td>—</td><td>Equipo externo (usuario de Internet)</td></tr>
+      <tr><td><strong>G6-Firewall</strong> (<code>fw-g6</code>)</td><td>WAN / LAN / DMZ</td><td><code>ens33</code> / <code>ens37</code> / <code>ens38</code></td><td><code>192.168.153.129</code><br><code>192.168.16.1</code><br><code>172.16.6.1</code></td><td>DHCP VMware NAT</td><td>Enruta, filtra (<code>nftables</code>) y aplica NAT</td></tr>
+      <tr><td><strong>G6-Web-DMZ</strong> (<code>web-dmz-g6</code>)</td><td>DMZ</td><td><code>ens33</code></td><td><code>172.16.6.10/24</code></td><td><code>172.16.6.1</code></td><td>Servidor web <code>nginx</code> HTTPS (443/tcp)</td></tr>
+      <tr><td><strong>G6-Cliente-LAN</strong> (<code>cliente-lan-g6</code>)</td><td>LAN</td><td><code>ens33</code></td><td><code>192.168.16.10/24</code></td><td><code>192.168.16.1</code></td><td>Equipo administrativo y único SSH al FW</td></tr>
     </tbody>
   </table>
 
   <!-- SECCIÓN 2: POLÍTICA Y MATRIZ DE FLUJOS -->
-  <h1 class="page-break">2. Política de Seguridad y Matriz de Flujos</h1>
+  <h1 class="page-break">2. Política de seguridad y matriz de flujos</h1>
+  <div class="resp"><strong>Responsable:</strong> Leonardo Lugmaña (Analista de políticas)</div>
   <p>
-    La política aplica <strong>denegación por defecto</strong> (<code>policy drop</code> en <code>input</code> y <code>forward</code>), <strong>mínimo privilegio</strong>, <strong>filtrado con estado</strong> (<code>established,related</code>) y <strong>anti-spoofing</strong> en las interfaces internas.
+    La política aplica <strong>denegación por defecto</strong> (<code>policy drop</code> en <code>input</code> y <code>forward</code>), <strong>mínimo privilegio</strong>, <strong>filtrado con estado</strong> (<code>ct state established,related</code>) y <strong>anti-spoofing</strong> en interfaces internas.
   </p>
 
-  <div class="callout">
-    <strong>Política explícita sobre el tráfico DMZ → LAN (Flujo F14):</strong> Toda conexión iniciada desde la DMZ (<code>172.16.6.0/24</code>, interfaz <code>ens38</code>) hacia la LAN (<code>192.168.16.0/24</code>, interfaz <code>ens37</code>) queda <strong>explícitamente bloqueada (<code>drop</code>) y registrada con el prefijo <code>FW-DMZ-LAN</code></strong>. Solo se permiten paquetes de respuesta (<code>ct state established,related</code>) correspondientes a conexiones iniciadas previamente desde la LAN hacia el servidor web. Esto contiene un eventual compromiso del portal web dentro de la DMZ.
+  <div class="callout-red">
+    <strong>Política explícita DMZ → LAN (Flujo F14):</strong> Todo tráfico iniciado desde la DMZ (<code>172.16.6.0/24</code>, interfaz <code>ens38</code>) hacia la LAN (<code>192.168.16.0/24</code>, interfaz <code>ens37</code>) queda <strong>explícitamente bloqueado (<code>drop</code>) y registrado con el prefijo <code>FW-DMZ-LAN</code></strong>. Solo se permiten paquetes de respuesta (<code>established,related</code>) de sesiones iniciadas previamente desde la LAN hacia el servidor web.
   </div>
 
-  <table>
+  <table class="std">
     <thead>
       <tr>
         <th style="width:5%;">ID</th>
         <th style="width:17%;">Origen</th>
         <th style="width:17%;">Destino</th>
-        <th style="width:15%;">Protocolo / Puerto</th>
+        <th style="width:14%;">Protocolo / Puerto</th>
         <th style="width:8%;">Acción</th>
         <th style="width:11%;">Log</th>
-        <th style="width:27%;">Justificación</th>
+        <th style="width:28%;">Justificación</th>
       </tr>
     </thead>
     <tbody>
-      <tr><td><strong>F01</strong></td><td>WAN (<code>ens33</code>)</td><td>DMZ Web (<code>172.16.6.10</code>) vía DNAT</td><td><code>TCP/443</code> (<code>new</code>)</td><td><span class="badge-allow">ALLOW</span></td><td>—</td><td>Publicación HTTPS del portal de la facultad en Internet.</td></tr>
-      <tr><td><strong>F02</strong></td><td>WAN (<code>ens33</code>)</td><td>Firewall WAN (<code>192.168.153.129</code>)</td><td><code>TCP/80</code> (HTTP)</td><td><span class="badge-drop">DROP</span></td><td><code>FW-IN-DROP</code></td><td>Mínimo privilegio: no exponer HTTP sin cifrar al exterior.</td></tr>
-      <tr><td><strong>F03</strong></td><td>WAN (<code>ens33</code>)</td><td>Firewall WAN (<code>192.168.153.129</code>)</td><td><code>TCP/22</code> (SSH)</td><td><span class="badge-drop">DROP</span></td><td><code>FW-IN-DROP</code></td><td>Impedir administración remota o fuerza bruta desde Internet.</td></tr>
-      <tr><td><strong>F04</strong></td><td>WAN (<code>ens33</code>)</td><td>LAN (<code>192.168.16.0/24</code>)</td><td>Cualquiera</td><td><span class="badge-drop">DROP</span></td><td><code>FW-FWD-DROP</code></td><td>Aislar la red administrativa interna de conexiones externas.</td></tr>
-      <tr><td><strong>F05</strong></td><td>WAN (<code>ens33</code>)</td><td>DMZ (<code>172.16.6.0/24</code>)</td><td>Puertos ≠ <code>443/tcp</code></td><td><span class="badge-drop">DROP</span></td><td><code>FW-FWD-DROP</code></td><td>Evitar acceso externo a SSH u otros servicios en la DMZ.</td></tr>
-      <tr><td><strong>F06</strong></td><td>LAN Admin (<code>192.168.16.10</code>)</td><td>Firewall LAN (<code>192.168.16.1</code>)</td><td><code>TCP/22</code> (SSH)</td><td><span class="badge-allow">ALLOW</span></td><td>—</td><td>Administración del firewall exclusiva desde el equipo autorizado.</td></tr>
-      <tr><td><strong>F07</strong></td><td>DMZ (<code>172.16.6.0/24</code>)</td><td>Firewall DMZ (<code>172.16.6.1</code>)</td><td><code>TCP/22</code> (SSH)</td><td><span class="badge-drop">DROP</span></td><td><code>FW-IN-DROP</code></td><td>Evitar que un servidor web comprometido administre el firewall.</td></tr>
-      <tr><td><strong>F08</strong></td><td>LAN (<code>192.168.16.0/24</code>)</td><td>DMZ Web (<code>172.16.6.10</code>)</td><td><code>TCP/80, 443</code></td><td><span class="badge-allow">ALLOW</span></td><td>—</td><td>Consulta del portal institucional desde los equipos administrativos.</td></tr>
-      <tr><td><strong>F09</strong></td><td>LAN Admin (<code>192.168.16.10</code>)</td><td>DMZ Web (<code>172.16.6.10</code>)</td><td><code>TCP/22</code> (SSH)</td><td><span class="badge-allow">ALLOW</span></td><td>—</td><td>Mantenimiento de <code>nginx</code> y certificados desde el equipo admin.</td></tr>
-      <tr><td><strong>F10</strong></td><td>LAN (<code>192.168.16.0/24</code>)</td><td>DMZ (<code>172.16.6.0/24</code>)</td><td>Otros (ej. <code>3306/tcp</code>)</td><td><span class="badge-drop">DROP</span></td><td><code>FW-FWD-DROP</code></td><td>Mínimo privilegio: cerrar puertos no autorizados hacia la DMZ.</td></tr>
-      <tr><td><strong>F11</strong></td><td>LAN (<code>192.168.16.0/24</code>)</td><td>Internet (<code>ens33</code>) vía SNAT</td><td><code>DNS 53</code>, <code>80, 443</code></td><td><span class="badge-allow">ALLOW</span></td><td>—</td><td>Navegación web y DNS de salida para la LAN mediante masquerade.</td></tr>
-      <tr><td><strong>F12</strong></td><td>LAN (<code>192.168.16.0/24</code>)</td><td>Internet (<code>ens33</code>)</td><td>Otros puertos</td><td><span class="badge-drop">DROP</span></td><td><code>FW-FWD-DROP</code></td><td>Restringir tráfico saliente no autorizado desde la LAN.</td></tr>
-      <tr><td><strong>F13</strong></td><td>DMZ (<code>172.16.6.0/24</code>)</td><td>Internet (<code>ens33</code>) vía SNAT</td><td><code>DNS 53</code>, <code>80, 443</code></td><td><span class="badge-allow">ALLOW</span></td><td>—</td><td>Permitir actualizaciones de seguridad (<code>apt</code>) del servidor web.</td></tr>
-      <tr><td><strong>F14</strong></td><td><strong>DMZ (<code>172.16.6.0/24</code>)</strong></td><td><strong>LAN (<code>192.168.16.0/24</code>)</strong></td><td><strong>Cualquiera (new)</strong></td><td><span class="badge-drop">DROP</span></td><td><code>FW-DMZ-LAN</code></td><td><strong>Aislamiento crítico:</strong> bloquea movimiento lateral de DMZ a LAN.</td></tr>
-      <tr><td><strong>F15</strong></td><td>WAN (<code>ens33</code>)</td><td>Firewall WAN</td><td><code>ICMP</code> echo-req</td><td><span class="badge-drop">DROP</span></td><td><code>FW-IN-DROP</code></td><td>Reducir visibilidad del firewall ante sondeos externos.</td></tr>
-      <tr><td><strong>F16</strong></td><td>LAN (<code>192.168.16.0/24</code>)</td><td>Firewall LAN</td><td><code>ICMP</code> (≤ 5/s)</td><td><span class="badge-allow">ALLOW</span></td><td>—</td><td>Diagnóstico interno con límite de tasa contra inundación.</td></tr>
-      <tr><td><strong>F17</strong></td><td>Cualquiera</td><td>Cualquiera</td><td><code>established,related</code></td><td><span class="badge-allow">ALLOW</span></td><td>—</td><td>Filtrado con estado para tráfico de retorno legítimo.</td></tr>
-      <tr><td><strong>F18</strong></td><td>Cualquiera</td><td>Cualquiera</td><td><code>ct state invalid</code></td><td><span class="badge-drop">DROP</span></td><td><code>FW-INVALID</code></td><td>Descartar paquetes malformados o fuera de secuencia.</td></tr>
-      <tr><td><strong>F19</strong></td><td>LAN / DMZ</td><td>Cualquiera</td><td>IP origen falsa</td><td><span class="badge-drop">DROP</span></td><td><code>FW-SPOOF-*</code></td><td>Anti-spoofing en interfaces internas <code>ens37</code> y <code>ens38</code>.</td></tr>
-      <tr><td><strong>F20</strong></td><td>Cualquiera</td><td>Firewall / Tránsito</td><td>Resto del tráfico</td><td><span class="badge-drop">DROP</span></td><td><code>FW-*-DROP</code></td><td>Denegación por defecto con registro y contadores.</td></tr>
+      <tr><td><strong>F01</strong></td><td>WAN (<code>ens33</code>)</td><td>DMZ Web (<code>172.16.6.10</code>) vía DNAT</td><td><code>TCP/443</code> (<code>new</code>)</td><td><span class="badge-allow">ALLOW</span></td><td>—</td><td>Publicación HTTPS del portal en Internet.</td></tr>
+      <tr><td><strong>F02</strong></td><td>WAN (<code>ens33</code>)</td><td>Firewall WAN</td><td><code>TCP/80</code></td><td><span class="badge-drop">DROP</span></td><td><code>FW-IN-DROP</code></td><td>No exponer HTTP sin cifrar al exterior.</td></tr>
+      <tr><td><strong>F03</strong></td><td>WAN (<code>ens33</code>)</td><td>Firewall WAN</td><td><code>TCP/22</code> (SSH)</td><td><span class="badge-drop">DROP</span></td><td><code>FW-IN-DROP</code></td><td>Evitar administración o fuerza bruta desde WAN.</td></tr>
+      <tr><td><strong>F04</strong></td><td>WAN (<code>ens33</code>)</td><td>LAN (<code>192.168.16.0/24</code>)</td><td>Cualquiera</td><td><span class="badge-drop">DROP</span></td><td><code>FW-FWD-DROP</code></td><td>Aislar la red administrativa de Internet.</td></tr>
+      <tr><td><strong>F05</strong></td><td>WAN (<code>ens33</code>)</td><td>DMZ (<code>172.16.6.0/24</code>)</td><td>Puertos ≠ <code>443</code></td><td><span class="badge-drop">DROP</span></td><td><code>FW-FWD-DROP</code></td><td>Bloquear acceso externo a SSH u otros servicios.</td></tr>
+      <tr><td><strong>F06</strong></td><td>LAN Admin (<code>192.168.16.10</code>)</td><td>Firewall LAN (<code>192.168.16.1</code>)</td><td><code>TCP/22</code> (SSH)</td><td><span class="badge-allow">ALLOW</span></td><td>—</td><td>Administración exclusiva desde el equipo autorizado.</td></tr>
+      <tr><td><strong>F07</strong></td><td>DMZ (<code>172.16.6.0/24</code>)</td><td>Firewall DMZ (<code>172.16.6.1</code>)</td><td><code>TCP/22</code> (SSH)</td><td><span class="badge-drop">DROP</span></td><td><code>FW-IN-DROP</code></td><td>Evitar administración del firewall desde la DMZ.</td></tr>
+      <tr><td><strong>F08</strong></td><td>LAN (<code>192.168.16.0/24</code>)</td><td>DMZ Web (<code>172.16.6.10</code>)</td><td><code>TCP/80, 443</code></td><td><span class="badge-allow">ALLOW</span></td><td>—</td><td>Consulta interna del portal institucional.</td></tr>
+      <tr><td><strong>F09</strong></td><td>LAN Admin (<code>192.168.16.10</code>)</td><td>DMZ Web (<code>172.16.6.10</code>)</td><td><code>TCP/22</code> (SSH)</td><td><span class="badge-allow">ALLOW</span></td><td>—</td><td>Mantenimiento del servidor <code>nginx</code> desde LAN.</td></tr>
+      <tr><td><strong>F10</strong></td><td>LAN (<code>192.168.16.0/24</code>)</td><td>DMZ (<code>172.16.6.0/24</code>)</td><td>Otros (<code>3306/tcp</code>)</td><td><span class="badge-drop">DROP</span></td><td><code>FW-FWD-DROP</code></td><td>Cerrar puertos no autorizados hacia la DMZ.</td></tr>
+      <tr><td><strong>F11</strong></td><td>LAN (<code>192.168.16.0/24</code>)</td><td>Internet (<code>ens33</code>) vía SNAT</td><td><code>DNS 53</code>, <code>80, 443</code></td><td><span class="badge-allow">ALLOW</span></td><td>—</td><td>Navegación web y DNS de salida para la LAN.</td></tr>
+      <tr><td><strong>F12</strong></td><td>LAN (<code>192.168.16.0/24</code>)</td><td>Internet (<code>ens33</code>)</td><td>Otros puertos</td><td><span class="badge-drop">DROP</span></td><td><code>FW-FWD-DROP</code></td><td>Restringir tráfico saliente no autorizado.</td></tr>
+      <tr><td><strong>F13</strong></td><td>DMZ (<code>172.16.6.0/24</code>)</td><td>Internet (<code>ens33</code>) vía SNAT</td><td><code>DNS 53</code>, <code>80, 443</code></td><td><span class="badge-allow">ALLOW</span></td><td>—</td><td>Descarga de parches de seguridad (<code>apt</code>).</td></tr>
+      <tr><td><strong>F14</strong></td><td><strong>DMZ (<code>172.16.6.0/24</code>)</strong></td><td><strong>LAN (<code>192.168.16.0/24</code>)</strong></td><td><strong>Cualquiera (new)</strong></td><td><span class="badge-drop">DROP</span></td><td><code>FW-DMZ-LAN</code></td><td><strong>Aislamiento crítico DMZ → LAN.</strong></td></tr>
+      <tr><td><strong>F15</strong></td><td>WAN (<code>ens33</code>)</td><td>Firewall WAN</td><td><code>ICMP</code> echo-req</td><td><span class="badge-drop">DROP</span></td><td><code>FW-IN-DROP</code></td><td>Reducir visibilidad ante sondeos externos.</td></tr>
+      <tr><td><strong>F16</strong></td><td>LAN (<code>192.168.16.0/24</code>)</td><td>Firewall LAN</td><td><code>ICMP</code> (≤ 5/s)</td><td><span class="badge-allow">ALLOW</span></td><td>—</td><td>Diagnóstico interno con límite de tasa.</td></tr>
+      <tr><td><strong>F17</strong></td><td>Cualquiera</td><td>Cualquiera</td><td><code>established,related</code></td><td><span class="badge-allow">ALLOW</span></td><td>—</td><td>Filtrado con estado para tráfico de retorno.</td></tr>
+      <tr><td><strong>F18</strong></td><td>Cualquiera</td><td>Cualquiera</td><td><code>ct state invalid</code></td><td><span class="badge-drop">DROP</span></td><td><code>FW-INVALID</code></td><td>Descartar paquetes malformados.</td></tr>
+      <tr><td><strong>F19</strong></td><td>LAN / DMZ</td><td>Cualquiera</td><td>IP origen falsa</td><td><span class="badge-drop">DROP</span></td><td><code>FW-SPOOF-*</code></td><td>Anti-spoofing en <code>ens37</code> y <code>ens38</code>.</td></tr>
+      <tr><td><strong>F20</strong></td><td>Cualquiera</td><td>Firewall / Tránsito</td><td>Resto del tráfico</td><td><span class="badge-drop">DROP</span></td><td><code>FW-*-DROP</code></td><td>Denegación por defecto con log y contador.</td></tr>
     </tbody>
   </table>
 
   <!-- SECCIÓN 3: FIREWALL EN NFTABLES -->
-  <h1 class="page-break">3. Implementación del Firewall en nftables</h1>
+  <h1 class="page-break">3. Firewall en nftables</h1>
+  <div class="resp"><strong>Responsable:</strong> Jake Benavides (Administrador del firewall)</div>
   <p>
-    La configuración completa se definió en <code>firewall.nft</code> y se instaló de manera persistente en <code>/etc/nftables.conf</code> con el servicio <code>nftables</code> habilitado (<code>sudo systemctl enable nftables</code>) y reenvío IPv4 persistente en <code>/etc/sysctl.d/99-firewall-forward.conf</code> (<code>net.ipv4.ip_forward=1</code>). La persistencia se comprobó reiniciando el equipo (<code>sudo reboot</code>) y verificando con <code>sudo nft list ruleset</code>.
+    Las reglas se escribieron en <code>firewall.nft</code>, se validaron con <code>sudo nft -c -f /etc/nftables.conf</code> y se activaron de forma persistente con <code>sudo systemctl enable nftables</code> junto con <code>net.ipv4.ip_forward=1</code> en <code>/etc/sysctl.d/99-firewall-forward.conf</code>. Se comprobó su permanencia ejecutando <code>sudo reboot</code> y verificando el conjunto activo con <code>sudo nft list ruleset</code>.
   </p>
-
-  <h2>3.1 Explicación cadena por cadena</h2>
   <ul>
-    <li><strong><code>table inet filtro → chain input (policy drop)</code>:</strong> Protege al propio firewall. Acepta conexiones <code>established,related</code> y la interfaz local <code>lo</code>; descarta paquetes <code>invalid</code> (<code>FW-INVALID</code>) y tráfico con IP falsificada en LAN/DMZ (<code>FW-SPOOF-LAN</code>, <code>FW-SPOOF-DMZ</code>). Solo autoriza SSH (<code>22/tcp</code>) desde <code>192.168.16.10</code> por <code>ens37</code> e ICMP echo-request desde LAN limitado a <code>5/second</code>. Todo lo demás se registra como <code>FW-IN-DROP</code> y se descarta.</li>
-    <li><strong><code>table inet filtro → chain forward (policy drop)</code>:</strong> Controla el tráfico en tránsito entre WAN, LAN y DMZ. Aplica primero filtrado con estado (<code>established,related</code>), descarte de <code>invalid</code> y anti-spoofing. Luego habilita únicamente: salida LAN → WAN (DNS 53, HTTP 80, HTTPS 443), acceso LAN → DMZ Web (80, 443), SSH de Admin LAN → DMZ Web (22), entrada WAN → DMZ Web (solo 443 <code>new</code> tras el DNAT) y salida DMZ → WAN (DNS 53, 80, 443). Antes del cierre final, la regla explícita <code>iifname "ens38" oifname "ens37" counter log prefix "FW-DMZ-LAN " drop</code> detiene y etiqueta cualquier intento nuevo de la DMZ hacia la LAN. Todo el resto cae en <code>FW-FWD-DROP</code>.</li>
-    <li><strong><code>table inet filtro → chain output (policy accept)</code>:</strong> Permite tráfico originado por el propio firewall (actualizaciones, diagnóstico y respuestas).</li>
-    <li><strong><code>table ip nat → chain prerouting (dstnat)</code>:</strong> Publica el portal institucional traduciendo el tráfico entrante por WAN (<code>ens33</code>) al puerto <code>443/tcp</code> hacia el servidor web de la DMZ (<code>dnat to 172.16.6.10:443</code>).</li>
-    <li><strong><code>table ip nat → chain postrouting (srcnat)</code>:</strong> Aplica <code>oifname "ens33" masquerade</code> para que tanto la LAN como la DMZ salgan a Internet ocultando sus direcciones privadas detrás de la IP WAN del firewall.</li>
+    <li><strong><code>table inet filtro → chain input (policy drop)</code>:</strong> Acepta tráfico <code>established,related</code> e interfaz <code>lo</code>; descarta paquetes <code>invalid</code> (<code>FW-INVALID</code>) y paquetes con IP falsificada en LAN/DMZ (<code>FW-SPOOF-LAN</code>, <code>FW-SPOOF-DMZ</code>). Permite SSH (<code>22/tcp</code>) exclusivamente desde <code>192.168.16.10</code> por <code>ens37</code> e ICMP desde LAN limitado a <code>5/second</code>. Todo lo demás se registra y descarta con <code>FW-IN-DROP</code>.</li>
+    <li><strong><code>table inet filtro → chain forward (policy drop)</code>:</strong> Aplica filtrado con estado, descarte de <code>invalid</code> y anti-spoofing. Permite únicamente: LAN → WAN (DNS 53, HTTP 80, HTTPS 443), LAN → DMZ Web (80, 443), Admin LAN → DMZ Web (SSH 22), WAN → DMZ Web (HTTPS 443 <code>new</code> tras DNAT) y DMZ → WAN (DNS 53, 80, 443). Antes del cierre final incorpora la regla explícita <code>iifname "ens38" oifname "ens37" counter log prefix "FW-DMZ-LAN " drop</code>. El resto cae en <code>FW-FWD-DROP</code>.</li>
+    <li><strong><code>table inet filtro → chain output (policy accept)</code>:</strong> Autoriza tráfico originado por el propio firewall.</li>
+    <li><strong><code>table ip nat → chain prerouting</code> y <code>postrouting</code>:</strong> Publica el portal institucional con <code>iifname "ens33" tcp dport 443 dnat to 172.16.6.10:443</code> y brinda salida a Internet a LAN y DMZ mediante <code>oifname "ens33" masquerade</code>.</li>
   </ul>
 
   <!-- SECCIÓN 4: REGISTRO Y MONITOREO -->
-  <h1>4. Registro y Monitoreo (Logs y Contadores)</h1>
+  <h1>4. Registro y monitoreo</h1>
+  <div class="resp"><strong>Responsable:</strong> Santiago Guaman y Jake Benavides</div>
   <p>
-    Cada regla de descarte incluye <code>counter</code> y <code>log prefix</code> con etiquetas diferenciadas (<code>FW-DMZ-LAN</code>, <code>FW-IN-DROP</code>, <code>FW-FWD-DROP</code>, <code>FW-INVALID</code>, <code>FW-SPOOF-LAN</code>, <code>FW-SPOOF-DMZ</code>). Los eventos se consultan en el registro del kernel mediante <code>sudo journalctl -k | grep "FW-"</code> y los contadores acumulados con <code>sudo nft list ruleset</code>.
+    Todas las reglas de descarte incluyen <code>counter</code> y <code>log prefix</code> para auditoría en <code>journalctl -k</code> y <code>nft list ruleset</code> (archivo <code>ruleset.txt</code>).
   </p>
 
-  <h2>4.1 Contadores observados después de las pruebas (<code>ruleset.txt</code>)</h2>
-  <table>
+  <table class="std">
     <thead>
       <tr>
         <th>Cadena</th>
-        <th>Prefijo de Log</th>
-        <th>Paquetes bloqueados</th>
+        <th>Prefijo de log</th>
+        <th>Paquetes</th>
         <th>Bytes</th>
-        <th>Tráfico detenido</th>
+        <th>Descripción del tráfico detenido</th>
       </tr>
     </thead>
     <tbody>
-      <tr>
-        <td><code>chain input</code></td>
-        <td><code>FW-IN-DROP</code></td>
-        <td><strong>156</strong></td>
-        <td>19 982</td>
-        <td>Intentos no autorizados al firewall (SSH/HTTP/ICMP desde WAN, SSH desde DMZ, tráfico multicast).</td>
-      </tr>
-      <tr>
-        <td><code>chain forward</code></td>
-        <td><code>FW-DMZ-LAN</code></td>
-        <td><strong>2</strong></td>
-        <td>168</td>
-        <td><strong>Intentos del servidor web comprometido en DMZ (<code>172.16.6.10</code>) hacia la LAN (<code>192.168.16.10</code>).</strong></td>
-      </tr>
-      <tr>
-        <td><code>chain forward</code></td>
-        <td><code>FW-FWD-DROP</code></td>
-        <td><strong>48</strong></td>
-        <td>2 880</td>
-        <td>Tráfico en tránsito fuera de política (ej. puerto <code>3306/tcp</code> y puertos salientes no autorizados como <code>4460/tcp</code>).</td>
-      </tr>
+      <tr><td><code>input</code></td><td><code>FW-IN-DROP</code></td><td><strong>156</strong></td><td>19 982</td><td>Intentos no autorizados al firewall (WAN HTTP/SSH/ICMP y DMZ SSH).</td></tr>
+      <tr><td><code>forward</code></td><td><strong><code>FW-DMZ-LAN</code></strong></td><td><strong>2</strong></td><td>168</td><td><strong>Intentos del servidor web comprometido (DMZ) hacia la LAN.</strong></td></tr>
+      <tr><td><code>forward</code></td><td><code>FW-FWD-DROP</code></td><td><strong>48</strong></td><td>2 880</td><td>Tránsito fuera de política (ej. puerto <code>3306/tcp</code> y puertos salientes no permitidos).</td></tr>
     </tbody>
   </table>
 
-  <h2>4.2 Evidencia real del registro del kernel (<code>journalctl -k</code>)</h2>
-  <pre>dic 03 17:01:03 fw-g6 kernel: FW-DMZ-LAN IN=ens38 OUT=ens37 SRC=172.16.6.10 DST=192.168.16.10 LEN=84 TTL=63 PROTO=ICMP TYPE=8 CODE=0 SEQ=1
-dic 03 17:01:04 fw-g6 kernel: FW-DMZ-LAN IN=ens38 OUT=ens37 SRC=172.16.6.10 DST=192.168.16.10 LEN=84 TTL=63 PROTO=ICMP TYPE=8 CODE=0 SEQ=2
-
+  <pre>dic 03 17:01:03 fw-g6 kernel: FW-DMZ-LAN IN=ens38 OUT=ens37 SRC=172.16.6.10 DST=192.168.16.10 LEN=84 TTL=63 PROTO=ICMP TYPE=8 SEQ=1
+dic 03 17:01:04 fw-g6 kernel: FW-DMZ-LAN IN=ens38 OUT=ens37 SRC=172.16.6.10 DST=192.168.16.10 LEN=84 TTL=63 PROTO=ICMP TYPE=8 SEQ=2
 dic 03 17:01:39 fw-g6 kernel: FW-IN-DROP IN=ens38 OUT= SRC=172.16.6.10 DST=172.16.6.1 LEN=60 TTL=64 PROTO=TCP SPT=38470 DPT=22 SYN</pre>
-  <div class="callout-info">
-    <strong>Explicación del intento bloqueado:</strong> En la línea de las <code>17:01:03</code>, el servidor web de la DMZ (<code>SRC=172.16.6.10</code>, entrando por <code>IN=ens38</code>) intentó contactar al equipo administrativo de la LAN (<code>DST=192.168.16.10</code>, saliendo hacia <code>OUT=ens37</code>). El paquete fue detenido por la regla <strong>F14</strong> en <code>chain forward</code>: <code>iifname "ens38" oifname "ens37" counter log prefix "FW-DMZ-LAN " drop</code>. De igual forma, a las <code>17:01:39</code>, el intento de SSH desde la DMZ al firewall (<code>DST=172.16.6.1 DPT=22</code>) fue detenido por la regla de denegación por defecto <code>FW-IN-DROP</code> en <code>chain input</code>.
+  <div class="callout-blue">
+    <strong>Regla que detuvo el intento:</strong> El paquete de las <code>17:01:03</code> ingresó por <code>IN=ens38</code> (DMZ, <code>172.16.6.10</code>) hacia <code>OUT=ens37</code> (LAN, <code>192.168.16.10</code>) y fue detenido por la regla <strong>F14</strong> en <code>chain forward</code>: <code>iifname "ens38" oifname "ens37" counter log prefix "FW-DMZ-LAN " drop</code>. El intento de SSH de las <code>17:01:39</code> hacia el firewall (<code>DST=172.16.6.1 DPT=22</code>) fue detenido por la regla final <code>FW-IN-DROP</code> en <code>chain input</code>.
   </div>
 
   <!-- SECCIÓN 5: PLAN Y MATRIZ DE PRUEBAS -->
-  <h1 class="page-break">5. Plan, Matriz de Pruebas y Evidencias</h1>
+  <h1 class="page-break">5. Plan y matriz de pruebas</h1>
+  <div class="resp"><strong>Responsable:</strong> Leonardo Lugmaña (Diseño) y Santiago Guaman (Ejecución y evidencias)</div>
   <p>
-    Se ejecutaron <strong>15 pruebas</strong> cubriendo las tres zonas (WAN, LAN y DMZ) con <code>curl</code>, <code>nc</code>, <code>nmap</code>, <code>ssh</code> y <code>ping</code>, incluyendo la prueba obligatoria del <strong>servidor de la DMZ comprometido intentando llegar a la LAN</strong>. Todas cumplieron al 100% con el resultado esperado según la matriz de flujos.
+    Se ejecutaron <strong>15 pruebas</strong> desde las tres zonas utilizando <code>curl</code>, <code>nc</code>, <code>nmap</code>, <code>ssh</code> y <code>ping</code>, incluyendo el escenario obligatorio del servidor DMZ comprometido intentando alcanzar la LAN (salidas completas en <code>pruebas.txt</code>).
   </p>
 
-  <table>
+  <table class="std">
     <thead>
       <tr>
         <th>ID</th>
@@ -476,82 +467,115 @@ dic 03 17:01:39 fw-g6 kernel: FW-IN-DROP IN=ens38 OUT= SRC=172.16.6.10 DST=172.1
       </tr>
     </thead>
     <tbody>
-      <tr><td><strong>P01</strong></td><td>WAN</td><td>F01</td><td><code>curl.exe -k -i https://192.168.153.129</code></td><td>PERMITIDO (DNAT 443)</td><td><code>HTTP/1.1 200 OK</code> + HTML Portal Grupo 6</td><td><span class="badge-allow">CUMPLE</span></td></tr>
-      <tr><td><strong>P02</strong></td><td>WAN</td><td>F02</td><td><code>curl.exe --max-time 4 http://192.168.153.129</code></td><td>BLOQUEADO</td><td><code>Connection timed out (4013 ms)</code></td><td><span class="badge-allow">CUMPLE</span></td></tr>
-      <tr><td><strong>P03</strong></td><td>WAN</td><td>F03</td><td><code>ssh -o ConnectTimeout=4 sant@192.168.153.129</code></td><td>BLOQUEADO</td><td><code>port 22: Connection timed out</code></td><td><span class="badge-allow">CUMPLE</span></td></tr>
-      <tr><td><strong>P04</strong></td><td>WAN</td><td>F15</td><td><code>ping -n 2 192.168.153.129</code></td><td>BLOQUEADO</td><td><code>2 enviados, 0 recibidos (100% perdidos)</code></td><td><span class="badge-allow">CUMPLE</span></td></tr>
-      <tr><td><strong>P05</strong></td><td>LAN</td><td>F06</td><td><code>nc -zv -w 3 192.168.16.1 22</code></td><td>PERMITIDO</td><td><code>port 22 [tcp/ssh] succeeded!</code></td><td><span class="badge-allow">CUMPLE</span></td></tr>
-      <tr><td><strong>P06</strong></td><td>LAN</td><td>F16</td><td><code>ping -c 2 192.168.16.1</code></td><td>PERMITIDO</td><td><code>2 received, 0% packet loss</code></td><td><span class="badge-allow">CUMPLE</span></td></tr>
-      <tr><td><strong>P07</strong></td><td>LAN</td><td>F08</td><td><code>curl -k -I https://172.16.6.10</code></td><td>PERMITIDO</td><td><code>HTTP/1.1 200 OK</code> (<code>nginx/1.28.3</code>)</td><td><span class="badge-allow">CUMPLE</span></td></tr>
-      <tr><td><strong>P08</strong></td><td>LAN</td><td>F09</td><td><code>nc -zv -w 3 172.16.6.10 22</code></td><td>PERMITIDO</td><td><code>port 22 [tcp/ssh] succeeded!</code></td><td><span class="badge-allow">CUMPLE</span></td></tr>
-      <tr><td><strong>P09</strong></td><td>LAN</td><td>F11</td><td><code>curl -I --max-time 5 https://example.com</code></td><td>PERMITIDO (NAT)</td><td><code>HTTP/2 200</code></td><td><span class="badge-allow">CUMPLE</span></td></tr>
-      <tr><td><strong>P10</strong></td><td>LAN</td><td>F08-10</td><td><code>nmap -Pn -p 22,80,443,3306 172.16.6.10</code></td><td>22/80/443 open; 3306 filtered</td><td><code>22,80,443 open; 3306 filtered</code></td><td><span class="badge-allow">CUMPLE</span></td></tr>
-      <tr><td><strong>P11a</strong></td><td><strong>DMZ</strong></td><td><strong>F14</strong></td><td><code>ping -c 2 -W 2 192.168.16.10</code></td><td><strong>BLOQUEADO (DMZ→LAN)</strong></td><td><code>100% packet loss</code> + log <code>FW-DMZ-LAN</code></td><td><span class="badge-allow">CUMPLE</span></td></tr>
-      <tr><td><strong>P11b</strong></td><td><strong>DMZ</strong></td><td><strong>F14</strong></td><td><code>nc -zv -w 3 192.168.16.10 22</code></td><td><strong>BLOQUEADO (DMZ→LAN)</strong></td><td><code>port 22 timed out</code></td><td><span class="badge-allow">CUMPLE</span></td></tr>
-      <tr><td><strong>P11c</strong></td><td><strong>DMZ</strong></td><td><strong>F14</strong></td><td><code>nmap -Pn -p 22,80,443 192.168.16.10</code></td><td><strong>BLOQUEADO (DMZ→LAN)</strong></td><td><code>22, 80, 443 filtered</code></td><td><span class="badge-allow">CUMPLE</span></td></tr>
-      <tr><td><strong>P12</strong></td><td>DMZ</td><td>F07</td><td><code>nc -zv -w 3 172.16.6.1 22</code></td><td>BLOQUEADO</td><td><code>timed out</code> + log <code>FW-IN-DROP</code></td><td><span class="badge-allow">CUMPLE</span></td></tr>
-      <tr><td><strong>P13</strong></td><td>DMZ</td><td>F13</td><td><code>curl -I --max-time 10 https://example.com</code></td><td>PERMITIDO (NAT)</td><td><code>HTTP/2 200</code></td><td><span class="badge-allow">CUMPLE</span></td></tr>
+      <tr><td><strong>P01</strong></td><td>WAN</td><td>F01</td><td><code>curl.exe -k -i https://192.168.153.129</code></td><td>PERMITIDO</td><td><code>HTTP/1.1 200 OK</code> + Portal</td><td><span class="badge-allow">CUMPLE</span></td></tr>
+      <tr><td><strong>P02</strong></td><td>WAN</td><td>F02</td><td><code>curl.exe --max-time 4 http://192.168.153.129</code></td><td>BLOQUEADO</td><td><code>Connection timed out</code></td><td><span class="badge-allow">CUMPLE</span></td></tr>
+      <tr><td><strong>P03</strong></td><td>WAN</td><td>F03</td><td><code>ssh -o ConnectTimeout=4 sant@192.168.153.129</code></td><td>BLOQUEADO</td><td><code>port 22: timed out</code></td><td><span class="badge-allow">CUMPLE</span></td></tr>
+      <tr><td><strong>P04</strong></td><td>WAN</td><td>F15</td><td><code>ping -n 2 192.168.153.129</code></td><td>BLOQUEADO</td><td><code>100% perdidos</code></td><td><span class="badge-allow">CUMPLE</span></td></tr>
+      <tr><td><strong>P05</strong></td><td>LAN</td><td>F06</td><td><code>nc -zv -w 3 192.168.16.1 22</code></td><td>PERMITIDO</td><td><code>succeeded!</code></td><td><span class="badge-allow">CUMPLE</span></td></tr>
+      <tr><td><strong>P06</strong></td><td>LAN</td><td>F16</td><td><code>ping -c 2 192.168.16.1</code></td><td>PERMITIDO</td><td><code>0% packet loss</code></td><td><span class="badge-allow">CUMPLE</span></td></tr>
+      <tr><td><strong>P07</strong></td><td>LAN</td><td>F08</td><td><code>curl -k -I https://172.16.6.10</code></td><td>PERMITIDO</td><td><code>HTTP/1.1 200 OK</code></td><td><span class="badge-allow">CUMPLE</span></td></tr>
+      <tr><td><strong>P08</strong></td><td>LAN</td><td>F09</td><td><code>nc -zv -w 3 172.16.6.10 22</code></td><td>PERMITIDO</td><td><code>succeeded!</code></td><td><span class="badge-allow">CUMPLE</span></td></tr>
+      <tr><td><strong>P09</strong></td><td>LAN</td><td>F11</td><td><code>curl -I --max-time 5 https://example.com</code></td><td>PERMITIDO</td><td><code>HTTP/2 200</code></td><td><span class="badge-allow">CUMPLE</span></td></tr>
+      <tr><td><strong>P10</strong></td><td>LAN</td><td>F08–10</td><td><code>nmap -Pn -p 22,80,443,3306 172.16.6.10</code></td><td>22/80/443 open; 3306 filt.</td><td><code>22,80,443 open; 3306 filtered</code></td><td><span class="badge-allow">CUMPLE</span></td></tr>
+      <tr><td><strong>P11a</strong></td><td><strong>DMZ</strong></td><td><strong>F14</strong></td><td><code>ping -c 2 -W 2 192.168.16.10</code></td><td><strong>BLOQUEADO</strong></td><td><code>100% packet loss</code> + log</td><td><span class="badge-allow">CUMPLE</span></td></tr>
+      <tr><td><strong>P11b</strong></td><td><strong>DMZ</strong></td><td><strong>F14</strong></td><td><code>nc -zv -w 3 192.168.16.10 22</code></td><td><strong>BLOQUEADO</strong></td><td><code>timed out</code></td><td><span class="badge-allow">CUMPLE</span></td></tr>
+      <tr><td><strong>P11c</strong></td><td><strong>DMZ</strong></td><td><strong>F14</strong></td><td><code>nmap -Pn -p 22,80,443 192.168.16.10</code></td><td><strong>BLOQUEADO</strong></td><td><code>22, 80, 443 filtered</code></td><td><span class="badge-allow">CUMPLE</span></td></tr>
+      <tr><td><strong>P12</strong></td><td>DMZ</td><td>F07</td><td><code>nc -zv -w 3 172.16.6.1 22</code></td><td>BLOQUEADO</td><td><code>timed out</code> + <code>FW-IN-DROP</code></td><td><span class="badge-allow">CUMPLE</span></td></tr>
+      <tr><td><strong>P13</strong></td><td>DMZ</td><td>F13</td><td><code>curl -I --max-time 10 https://example.com</code></td><td>PERMITIDO</td><td><code>HTTP/2 200</code></td><td><span class="badge-allow">CUMPLE</span></td></tr>
     </tbody>
   </table>
 
-  <h2>5.1 Capturas de evidencia</h2>
   <div class="capture-box">
-    <img src="capturas/01_pruebas_LAN_nc_ping_curl.jpg" alt="Pruebas LAN P05-P09">
-    <div class="capture-caption">Figura 1. Pruebas P05–P09 desde la LAN (cliente-lan-g6): SSH y ping al firewall, HTTPS y SSH a la DMZ, y salida a Internet vía NAT.</div>
+    <img src="capturas/01_pruebas_LAN_nc_ping_curl.jpg" alt="Pruebas LAN">
+    <div class="fig-cap">Figura 2. Evidencia de pruebas P05–P09 desde la LAN (cliente-lan-g6).</div>
   </div>
   <div class="capture-box">
-    <img src="capturas/02_pruebas_LAN_nmap_DMZ.png" alt="Prueba LAN P10 nmap">
-    <div class="capture-caption">Figura 2. Prueba P10 desde la LAN: escaneo nmap a la DMZ mostrando 22/80/443 abiertos y 3306 filtrado por el firewall.</div>
+    <img src="capturas/02_pruebas_LAN_nmap_DMZ.png" alt="Escaneo nmap LAN a DMZ">
+    <div class="fig-cap">Figura 3. Evidencia de prueba P10: escaneo nmap desde LAN hacia la DMZ (22/80/443 open, 3306 filtered).</div>
   </div>
   <div class="capture-box">
-    <img src="capturas/03_pruebas_DMZ_bloqueo_LAN_y_NAT.jpg" alt="Pruebas DMZ P11-P13">
-    <div class="capture-caption">Figura 3. Pruebas P11–P13 desde la DMZ (web-dmz-g6): bloqueo total hacia la LAN (ping, nc, nmap) y SSH al firewall; salida HTTPS a Internet permitida vía NAT.</div>
+    <img src="capturas/03_pruebas_DMZ_bloqueo_LAN_y_NAT.jpg" alt="Pruebas DMZ">
+    <div class="fig-cap">Figura 4. Evidencia de pruebas P11–P13 desde la DMZ (web-dmz-g6): bloqueo total hacia LAN y salida HTTPS vía NAT.</div>
   </div>
 
   <!-- SECCIÓN 6: PREGUNTAS DE ANÁLISIS -->
-  <h1 class="page-break">6. Preguntas de Análisis</h1>
+  <h1 class="page-break">6. Preguntas de análisis</h1>
   <ol>
-    <li><strong>¿Por qué separar el portal web en una DMZ en lugar de dejarlo en la LAN?</strong><br>
-    Un servidor expuesto a Internet tiene una superficie de ataque mucho mayor que los equipos administrativos internos. Al ubicarlo en una DMZ (<code>172.16.6.0/24</code>) detrás del firewall perimetral y bloquear toda conexión iniciada desde DMZ hacia LAN (<code>F14</code>), se aplica segmentación de red y defensa en profundidad: un atacante que explote una vulnerabilidad en el portal web queda contenido en la DMZ sin visibilidad ni acceso lateral a los equipos administrativos (<code>192.168.16.0/24</code>).</li>
+    <li><strong>¿Por qué la política por defecto es <code>drop</code> y no <code>accept</code>? ¿Qué pasa con un servicio nuevo que alguien instala sin avisar?</strong><br>
+    La política por defecto <code>drop</code> aplica el principio de <em>denegación por defecto</em> (<em>default deny</em>): el firewall solo deja pasar el tráfico autorizado explícitamente en la matriz de flujos y descarta silenciosamente todo lo demás. Con una política <code>accept</code> habría que intentar listar todo lo prohibido, lo cual es propenso a omisiones y expone servicios inesperados. Si alguien instala un servicio nuevo sin avisar (por ejemplo, una base de datos en <code>3306/tcp</code> o un panel web en <code>8080/tcp</code>), el firewall lo bloqueará automáticamente por defecto (<code>FW-IN-DROP</code> o <code>FW-FWD-DROP</code>) y registrará los intentos de acceso hasta que el equipo de seguridad decida si debe autorizarlo.</li>
 
-    <li><strong>¿Qué diferencia práctica existe entre <code>policy drop</code> con filtrado con estado (<code>established,related</code>) y un filtro sin estado?</strong><br>
-    Con <code>policy drop</code> y filtrado con estado, solo se autoriza el inicio de conexiones explícitamente permitidas (por ejemplo, LAN → DMZ:443) y el seguimiento de conexiones (<code>conntrack</code>) permite automáticamente los paquetes de respuesta sin necesidad de abrir puertos efímeros (1024–65535) en sentido contrario. Un filtro sin estado obligaría a dejar abiertos rangos amplios de puertos de retorno, lo que debilitaría gravemente el aislamiento de la DMZ.</li>
+    <li><strong>¿Qué hace la regla <code>ct state established,related accept</code>? Quítenla, repitan dos pruebas y expliquen qué cambió.</strong><br>
+    Esta regla habilita el filtrado con estado (<em>stateful</em>): consulta la tabla <code>conntrack</code> del kernel para permitir automáticamente los paquetes de respuesta de conexiones previamente autorizadas (<code>established</code>) y conexiones auxiliares asociadas (<code>related</code>), sin abrir puertos efímeros en sentido inverso. Al comentar esta regla en <code>input</code> y <code>forward</code> y repetir dos pruebas que antes funcionaban —<code>curl -k -I https://172.16.6.10</code> desde la LAN (P07) y <code>curl -I https://example.com</code> desde la LAN (P09)— ambas fallan por <em>timeout</em>: el paquete inicial <code>SYN</code> logra salir hacia el destino, pero el paquete de respuesta <code>SYN-ACK</code> es descartado al regresar por <code>FW-DMZ-LAN</code> (en P07) y por <code>FW-FWD-DROP</code> (en P09), impidiendo completar el saludo TCP.</li>
 
-    <li><strong>¿Por qué se restringió SSH (<code>22/tcp</code>) únicamente al equipo administrativo <code>192.168.16.10</code> y se bloqueó en WAN y DMZ?</strong><br>
-    El acceso administrativo al firewall es el activo más crítico de la arquitectura: quien controla el firewall puede desactivar todas las políticas. Restringirlo a una única IP de la LAN elimina ataques de fuerza bruta desde Internet (<code>F03</code>) e impide que un servidor web comprometido en la DMZ intente escalar privilegios atacando el firewall (<code>F07</code>).</li>
+    <li><strong>Si el servidor web de la DMZ es comprometido, ¿qué puede alcanzar el atacante según su matriz de flujos? ¿Por qué la DMZ no debe iniciar conexiones hacia la LAN?</strong><br>
+    Según nuestra matriz de flujos, desde <code>web-dmz-g6</code> (<code>172.16.6.10</code>) el atacante únicamente podría iniciar conexiones salientes hacia Internet por DNS (<code>53/udp,tcp</code>), HTTP (<code>80/tcp</code>) y HTTPS (<code>443/tcp</code>) vía SNAT (flujo <code>F13</code>, destinado a actualizaciones). No puede alcanzar ningún equipo ni puerto de la LAN (<code>192.168.16.0/24</code>, bloqueado y registrado por <code>F14</code> / <code>FW-DMZ-LAN</code>), ni conectarse por SSH al firewall (<code>172.16.6.1:22</code>, bloqueado por <code>F07</code> / <code>FW-IN-DROP</code>). La DMZ nunca debe iniciar conexiones hacia la LAN porque está expuesta a Internet y tiene la mayor probabilidad de compromiso; impedir el tráfico DMZ → LAN evita el movimiento lateral hacia los equipos administrativos internos.</li>
 
-    <li><strong>¿Qué papel cumplen DNAT y SNAT (<code>masquerade</code>) en esta topología?</strong><br>
-    <strong>DNAT</strong> (en <code>prerouting</code>) publica únicamente el puerto <code>443/tcp</code> del servidor <code>172.16.6.10</code> a través de la IP WAN del firewall sin exponer la dirección privada real ni otros puertos del servidor. <strong>SNAT / masquerade</strong> (en <code>postrouting</code>) permite que los equipos con direcciones privadas RFC 1918 (LAN y DMZ) accedan a Internet para navegación y actualizaciones de seguridad ocultando la topología interna.</li>
+    <li><strong>¿Por qué importa el orden de las reglas dentro de una cadena? Den un ejemplo de su propio conjunto de reglas en el que cambiar el orden cambie el resultado.</strong><br>
+    En <code>nftables</code>, las reglas dentro de una cadena se evalúan secuencialmente de arriba hacia abajo y se aplica la primera regla cuyo veredicto terminal (<code>accept</code> o <code>drop</code>) coincida con el paquete. En nuestra cadena <code>forward</code>, <code>ct state established,related accept</code> está al inicio y <code>iifname $DMZ oifname $LAN counter log prefix "FW-DMZ-LAN " drop</code> al final: si moviéramos <code>FW-DMZ-LAN</code> por encima de <code>established,related</code>, cualquier respuesta del servidor web hacia los clientes de la LAN sería descartada y los equipos administrativos dejarían de poder abrir el portal (<code>P07</code> fallaría). De igual forma, en <code>input</code>, colocar <code>FW-IN-DROP</code> antes de <code>F06</code> bloquearía el SSH incluso al administrador autorizado (<code>192.168.16.10</code>).</li>
 
-    <li><strong>¿Por qué es indispensable registrar los paquetes bloqueados con prefijos y contadores?</strong><br>
-    Sin registro ni contadores, el equipo de seguridad no puede detectar intentos de intrusión, escaneos de puertos ni movimientos laterales (como <code>FW-DMZ-LAN</code>), ni verificar durante una auditoría qué regla exacta detuvo un paquete o si una política está mal configurada.</li>
+    <li><strong>Nombren un ataque que este firewall no puede detener aunque esté bien configurado y el control que agregarían para cubrirlo.</strong><br>
+    Aunque el firewall esté correctamente configurado, no puede detener ataques dirigidos a la capa de aplicación que viajen dentro del tráfico legítimo autorizado hacia el puerto <code>443/tcp</code> (HTTPS), como una <strong>inyección SQL (SQLi)</strong>, <strong>Cross-Site Scripting (XSS)</strong> o la explotación de una vulnerabilidad en la aplicación web o en <code>nginx</code>, ya que <code>nftables</code> inspecciona únicamente encabezados de red y transporte (capas 3 y 4) y no descifra ni analiza el contenido HTTP/TLS. Para cubrir este riesgo agregaríamos un <strong>WAF (Web Application Firewall)</strong> como <em>ModSecurity</em> (con reglas OWASP CRS) delante o integrado en <code>nginx</code>, complementado con validación de entradas y actualizaciones periódicas.</li>
   </ol>
 
-  <!-- SECCIÓN 7: TABLA DE QUIÉN HIZO QUÉ -->
-  <h1>7. Tabla de Participación (Quién hizo qué)</h1>
-  <table>
+  <!-- SECCIÓN 7: TRABAJO DEL EQUIPO -->
+  <h1>7. Trabajo del equipo</h1>
+  <table class="std">
     <thead>
       <tr>
-        <th style="width:24%;">Integrante</th>
-        <th style="width:26%;">Rol asignado</th>
-        <th style="width:50%;">Actividades realizadas</th>
+        <th style="width:22%;">Integrante</th>
+        <th style="width:24%;">Rol</th>
+        <th style="width:54%;">Tareas realizadas</th>
       </tr>
     </thead>
     <tbody>
+      <tr><td><strong>Santiago Guaman</strong></td><td>Arquitecto de red y ejecutor de pruebas</td><td>Creación y clonación de las 3 VMs en VMware, configuración de segmentos aislados (<code>RED_LAN_G6</code>, <code>RED_DMZ_G6</code>, WAN NAT), direccionamiento Netplan, <code>ip_forward=1</code>, despliegue de <code>nginx</code> HTTPS, prueba de persistencia al reinicio, ejecución de las 15 pruebas y recolección de <code>ruleset.txt</code>, <code>pruebas.txt</code> y capturas.</td></tr>
+      <tr><td><strong>Jake Benavides</strong></td><td>Administrador del firewall</td><td>Traducción de la matriz de flujos a <code>firewall.nft</code>, definición de políticas <code>drop</code>, filtrado con estado, anti-spoofing, DNAT para publicación HTTPS, SNAT <code>masquerade</code>, prefijos de registro y contadores.</td></tr>
+      <tr><td><strong>Leonardo Lugmaña</strong></td><td>Analista de políticas y coordinador</td><td>Redacción de la política de seguridad y matriz de flujos (F01–F20), diseño del plan de pruebas, diagramación de la topología, respuestas de análisis y consolidación del informe final.</td></tr>
+    </tbody>
+  </table>
+
+  <!-- SECCIÓN 8: CONCLUSIONES -->
+  <h1>8. Conclusiones</h1>
+  <p>
+    La implementación del firewall perimetral en <code>nftables</code> permitió comprobar de forma práctica cómo la segmentación en tres zonas (WAN, LAN y DMZ) bajo denegación por defecto y mínimo privilegio reduce drásticamente el impacto de un compromiso en un servidor público. Durante el laboratorio resolvimos retos reales como la identificación exacta de interfaces por dirección MAC en VMware, la coherencia entre reglas DNAT (publicando exclusivamente HTTPS 443) y la cadena <code>forward</code>, la limpieza de caché de <code>systemd-resolved</code> para la salida NAT de la DMZ y la verificación de persistencia tras reinicio. Finalmente, el registro con prefijos y contadores demostró ser indispensable para auditar en vivo los intentos bloqueados entre la DMZ y la LAN.
+  </p>
+
+  <!-- SECCIÓN 9: DECLARACIÓN DE USO DE IA -->
+  <h1>9. Declaración de uso de inteligencia artificial</h1>
+  <p>
+    Se utilizó un asistente de inteligencia artificial como apoyo para verificar la sintaxis de configuración de Netplan y <code>nftables</code>, estructurar la batería de comandos de prueba y dar formato al informe y las diapositivas. Toda la topología en VMware, la configuración de las máquinas virtuales, la ejecución de las 15 pruebas en las tres zonas y la recolección de evidencias reales (<code>ruleset.txt</code>, <code>pruebas.txt</code> y capturas) fueron realizadas y verificadas directamente por los integrantes del Grupo 6.
+  </p>
+
+  <!-- LISTA DE VERIFICACIÓN -->
+  <h2>Lista de verificación antes de subir <code>G6_S10_Firewall.zip</code></h2>
+  <ul class="checklist">
+    <li>☑ &nbsp;<code>G6_S10_Informe.pdf</code> (este documento completo con diagrama, matriz, reglas, logs y capturas)</li>
+    <li>☑ &nbsp;<code>firewall.nft</code> (conjunto de reglas cargado y persistente en <code>/etc/nftables.conf</code>)</li>
+    <li>☑ &nbsp;<code>ruleset.txt</code> (salida de <code>sudo nft list ruleset</code> con contadores tras las pruebas)</li>
+    <li>☑ &nbsp;<code>pruebas.txt</code> (salida completa de las pruebas de WAN, LAN, DMZ y registro <code>journalctl -k</code>)</li>
+  </ul>
+
+  <!-- FIRMAS DE CONFORMIDAD -->
+  <h2>Firmas de conformidad de los integrantes</h2>
+  <table class="std">
+    <thead>
       <tr>
-        <td><strong>Santiago Guaman</strong> (Parte A)</td>
-        <td>Arquitecto de red y ejecutor de pruebas</td>
-        <td>Creación y clonación de las 3 VMs en VMware, configuración de los segmentos de red aislados (<code>RED_LAN_G6</code>, <code>RED_DMZ_G6</code>, WAN NAT), asignación de IPs estáticas con Netplan, activación de <code>ip_forward</code>, despliegue del portal HTTPS en <code>nginx</code>, validación de persistencia al reinicio, ejecución de las 15 pruebas desde las 3 zonas y recolección de evidencias (<code>ruleset.txt</code>, <code>pruebas.txt</code> y capturas).</td>
+        <th style="width:50%;">Nombre</th>
+        <th style="width:50%;">Firma</th>
       </tr>
-      <tr>
-        <td><strong>Jake Benavides</strong> (Parte B)</td>
-        <td>Administrador del firewall</td>
-        <td>Traducción de la matriz de flujos a reglas de <code>nftables</code> (<code>firewall.nft</code>), configuración de políticas <code>drop</code> por defecto, filtrado con estado, reglas anti-spoofing, DNAT para publicación HTTPS en la DMZ, SNAT (<code>masquerade</code>) de salida, prefijos de log y contadores.</td>
+    </thead>
+    <tbody>
+      <tr class="sig-row">
+        <td style="vertical-align: middle;">Santiago Guaman</td>
+        <td style="text-align: center; vertical-align: middle;"><img src="capturas/firma_santiago.png" alt="Firma Santiago Guaman" style="max-height: 46px; max-width: 180px;"></td>
       </tr>
-      <tr>
-        <td><strong>Leonardo Lugmaña</strong> (Parte C)</td>
-        <td>Analista de políticas y coordinador</td>
-        <td>Definición de la política de seguridad y matriz de flujos (F01–F20 en <code>matriz-flujos.md</code>), diseño del plan y matriz de pruebas (<code>plan-pruebas.md</code>), diagramación de la topología de tres zonas, redacción de las preguntas de análisis y consolidación del informe final (<code>G6_S10_Informe.pdf</code>).</td>
+      <tr class="sig-row">
+        <td style="vertical-align: middle;">Jake Benavides</td>
+        <td style="text-align: center; vertical-align: middle;"><img src="capturas/firma_jake.png" alt="Firma Jake Benavides" style="max-height: 36px; max-width: 200px;"></td>
+      </tr>
+      <tr class="sig-row">
+        <td style="vertical-align: middle;">Leonardo Lugmaña</td>
+        <td style="text-align: center; vertical-align: middle;"><img src="capturas/firma_leonardo.png" alt="Firma Leonardo Lugmaña" style="max-height: 46px; max-width: 160px;"></td>
       </tr>
     </tbody>
   </table>

@@ -1,0 +1,9 @@
+12/08/2026-23:50:06.694052  [**] [1:1000015:2] G6-IDS Intento de acceso a ruta administrativa (/admin) [**] [Classification: Attempted Administrator Privilege Gain] [Priority: 1] {TCP} 192.168.153.1:63520 -> 172.16.6.10:80
+12/08/2026-23:50:06.808007  [Drop] [**] [1:1000010:1] G6-IPS Bloqueo de intento de XSS (<script>) en URI [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.153.1:63521 -> 172.16.6.10:80
+12/08/2026-23:50:06.808007  [**] [1:2009714:9] ET WEB_SERVER Script tag in URI Possible Cross Site Scripting Attempt [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.153.1:63521 -> 172.16.6.10:80
+12/08/2026-23:50:10.884824  [Drop] [**] [1:1000011:1] G6-IPS Bloqueo de inyeccion de comandos OS en URI [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.153.1:63522 -> 172.16.6.10:80
+12/08/2026-23:50:14.980222  [Drop] [**] [1:1000012:1] G6-IPS Bloqueo de acceso a archivo sensible (.env) [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.153.1:63523 -> 172.16.6.10:80
+12/08/2026-23:50:14.980222  [**] [1:2031502:3] ET INFO Request to Hidden Environment File - Inbound [**] [Classification: Misc activity] [Priority: 3] {TCP} 192.168.153.1:63523 -> 172.16.6.10:80
+12/08/2026-23:50:19.083780  [**] [1:1000013:1] G6-IDS Posible inyeccion SQL booleana (OR 1=1) en URI [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.153.1:63524 -> 172.16.6.10:80
+12/08/2026-23:50:19.202675  [**] [1:1000014:1] G6-IDS Herramienta de explotacion web sqlmap detectada [**] [Classification: access to a potentially vulnerable web application] [Priority: 2] {TCP} 192.168.153.1:63525 -> 172.16.6.10:80
+12/08/2026-23:50:19.202675  [**] [1:2008538:10] ET SCAN Sqlmap SQL Injection Scan [**] [Classification: Attempted Information Leak] [Priority: 2] {TCP} 192.168.153.1:63525 -> 172.16.6.10:80

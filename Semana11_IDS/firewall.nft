@@ -1,0 +1,115 @@
+#!/usr/sbin/nft -f
+# Grupo 6 - Firewall perimetral con DMZ + IPS Suricata (Semana 11)
+# Interfaces VMware verificadas: WAN=ens33, LAN=ens37, DMZ=ens38
+# Politica: denegacion por defecto, minimo privilegio e inspeccion IPS en cola 0
+
+flush ruleset
+
+# Interfaces
+define WAN = "ens33"
+define LAN = "ens37"
+define DMZ = "ens38"
+
+# Redes y equipos
+define NET_LAN = 192.168.16.0/24
+define NET_DMZ = 172.16.6.0/24
+define WEB = 172.16.6.10
+define ADMIN = 192.168.16.10
+
+# ==========================================
+# TABLA IPS: entrega de paquetes a Suricata
+# ==========================================
+
+table inet ips {
+    chain forward_ips {
+        # Prioridad -10: se evalua ANTES que chain forward de filtro (prioridad 0)
+        # Con bypass: si Suricata se detiene, el trafico continua sin inspeccion
+        type filter hook forward priority -10; policy accept;
+        iifname $WAN oifname $DMZ queue num 0 bypass
+        iifname $DMZ oifname $WAN queue num 0 bypass
+    }
+}
+
+# ==========================================
+# TABLA DE FILTRADO
+# ==========================================
+
+table inet filtro {
+
+    chain input {
+        type filter hook input priority filter; policy drop;
+
+        ct state established,related accept
+        ct state invalid counter log prefix "FW-INVALID " drop
+        iifname "lo" accept
+
+        # Antispoofing LAN y DMZ
+        iifname $LAN ip saddr != $NET_LAN counter log prefix "FW-SPOOF-LAN " drop
+        iifname $DMZ ip saddr != $NET_DMZ counter log prefix "FW-SPOOF-DMZ " drop
+
+        # SSH al firewall unicamente desde ADMIN por LAN
+        iifname $LAN ip saddr $ADMIN tcp dport 22 accept
+
+        # Ping al firewall desde LAN (maximo 5/s)
+        iifname $LAN icmp type echo-request limit rate 5/second accept
+
+        counter log prefix "FW-IN-DROP " drop
+    }
+
+    chain forward {
+        type filter hook forward priority filter; policy drop;
+
+        ct state established,related accept
+        ct state invalid counter log prefix "FW-INVALID " drop
+
+        # Antispoofing LAN y DMZ
+        iifname $LAN ip saddr != $NET_LAN counter log prefix "FW-SPOOF-LAN " drop
+        iifname $DMZ ip saddr != $NET_DMZ counter log prefix "FW-SPOOF-DMZ " drop
+
+        # LAN hacia Internet: DNS, HTTP y HTTPS
+        iifname $LAN oifname $WAN tcp dport { 53, 80, 443 } accept
+        iifname $LAN oifname $WAN udp dport 53 accept
+
+        # LAN hacia servidor WEB: HTTP, HTTPS y SSH solo desde ADMIN
+        iifname $LAN oifname $DMZ ip daddr $WEB tcp dport { 80, 443 } accept
+        iifname $LAN oifname $DMZ ip saddr $ADMIN ip daddr $WEB tcp dport 22 accept
+
+        # WAN hacia servidor WEB: HTTP (80) y HTTPS (443) tras DNAT
+        iifname $WAN oifname $DMZ ip daddr $WEB tcp dport { 80, 443 } ct state new accept
+
+        # DMZ hacia Internet: DNS, HTTP y HTTPS (actualizaciones)
+        iifname $DMZ oifname $WAN udp dport 53 accept
+        iifname $DMZ oifname $WAN tcp dport { 53, 80, 443 } accept
+
+        # Bloqueo explicito DMZ hacia LAN
+        iifname $DMZ oifname $LAN counter log prefix "FW-DMZ-LAN " drop
+
+        counter log prefix "FW-FWD-DROP " drop
+    }
+
+    chain output {
+        type filter hook output priority filter; policy accept;
+    }
+}
+
+# ==========================================
+# TABLA NAT
+# ==========================================
+
+table ip nat {
+
+    chain prerouting {
+        type nat hook prerouting priority dstnat;
+
+        # Publicacion del portal HTTP (80) y HTTPS (443) hacia la DMZ
+        iifname $WAN tcp dport 80 dnat to $WEB:80
+        iifname $WAN tcp dport 443 dnat to $WEB:443
+    }
+
+    chain postrouting {
+        type nat hook postrouting priority srcnat;
+
+        # NAT de salida para LAN y DMZ
+        oifname $WAN masquerade
+    }
+}

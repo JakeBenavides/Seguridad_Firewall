@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>G6_S11_Informe - Firewall con detección y prevención de intrusos: Suricata como IDS/IPS</title>
+  <style>
+    @page {
+      size: A4;
+      margin: 15mm 15mm 15mm 15mm;
+    }
+    body {
+      font-family: Calibri, "Segoe UI", Arial, sans-serif;
+      font-size: 10.2pt;
+      line-height: 1.4;
+      color: #222222;
+      margin: 0;
+      padding: 0;
+    }
+    .epn-header {
+      width: 100%;
+      border-collapse: collapse;
+      border-bottom: 1.5px solid #808080;
+      margin-bottom: 12px;
+    }
+    .epn-header td {
+      border: none;
+      padding: 0 0 6px 0;
+      vertical-align: middle;
+    }
+    .epn-header img {
+      height: 44px;
+    }
+    .epn-header .hdr-right {
+      text-align: right;
+    }
+    .epn-header .hdr-course {
+      font-weight: 700;
+      font-size: 9.5pt;
+      color: #404040;
+    }
+    .epn-header .hdr-sub {
+      font-size: 8.5pt;
+      color: #6E6E6E;
+    }
+    .doc-kicker {
+      font-size: 10.5pt;
+      font-weight: 700;
+      color: #1F4E79;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      margin: 4px 0 2px 0;
+    }
+    .doc-title {
+      font-size: 18pt;
+      font-weight: 700;
+      color: #1B2430;
+      margin: 0 0 12px 0;
+    }
+    h1 {
+      font-size: 12.8pt;
+      color: #1F4E79;
+      border-bottom: 1.5px solid #1F4E79;
+      padding-bottom: 3px;
+      margin-top: 16px;
+      margin-bottom: 7px;
+      page-break-after: avoid;
+    }
+    h2 {
+      font-size: 10.8pt;
+      color: #2C3E50;
+      margin-top: 11px;
+      margin-bottom: 5px;
+      page-break-after: avoid;
+    }
+    .resp {
+      font-size: 9.3pt;
+      color: #4B5563;
+      margin: 0 0 7px 0;
+    }
+    p {
+      margin: 5px 0;
+      text-align: justify;
+    }
+    ul, ol {
+      margin: 5px 0 8px 18px;
+      padding: 0;
+    }
+    li {
+      margin-bottom: 4px;
+    }
+    table.std {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 7px 0 11px 0;
+      font-size: 8.8pt;
+    }
+    table.std th, table.std td {
+      border: 1px solid #BFBFBF;
+      padding: 4.5px 6px;
+      text-align: left;
+      vertical-align: top;
+    }
+    table.std th {
+      background: #1F4E79;
+      color: #FFFFFF;
+      font-weight: 700;
+    }
+    table.std td.lbl {
+      width: 32%;
+      background: #EEF3F8;
+      font-weight: 700;
+      color: #1B2430;
+    }
+    table.std tr:nth-child(even) td:not(.lbl) {
+      background: #F9FAFB;
+    }
+    .badge-allow {
+      display: inline-block;
+      background: #E7F6EC;
+      color: #166534;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 3px;
+      font-size: 7.8pt;
+    }
+    .badge-drop {
+      display: inline-block;
+      background: #FDECEC;
+      color: #991B1B;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 3px;
+      font-size: 7.8pt;
+    }
+    .badge-alert {
+      display: inline-block;
+      background: #FEF5E7;
+      color: #92400E;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 3px;
+      font-size: 7.8pt;
+    }
+    .callout-blue {
+      border-left: 3.5px solid #1F4E79;
+      background: #F0F5FA;
+      padding: 8px 10px;
+      margin: 7px 0 10px 0;
+      font-size: 9.4pt;
+    }
+    pre {
+      background: #141A22;
+      color: #E6EDF3;
+      padding: 8px 10px;
+      border-radius: 4px;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 7.4pt;
+      line-height: 1.35;
+      white-space: pre-wrap;
+      word-break: break-all;
+      margin: 6px 0 10px 0;
+    }
+    code {
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 8.4pt;
+      background: #F1F5F9;
+      padding: 1px 3px;
+      border-radius: 2px;
+      color: #111827;
+    }
+    .diagram-box {
+      border: 1px solid #BFBFBF;
+      padding: 9px;
+      background: #FFFFFF;
+      text-align: center;
+      margin: 7px 0 10px 0;
+      page-break-inside: avoid;
+    }
+    .capture-box {
+      border: 1px solid #BFBFBF;
+      padding: 6px;
+      margin: 7px 0 10px 0;
+      text-align: center;
+      background: #FAFAFA;
+      page-break-inside: avoid;
+    }
+    .capture-box img {
+      max-width: 100%;
+      max-height: 235px;
+      border: 1px solid #CBD5E1;
+    }
+    .fig-cap {
+      font-size: 8.6pt;
+      color: #374151;
+      margin-top: 4px;
+      font-weight: 700;
+    }
+    .checklist {
+      list-style: none;
+      margin-left: 4px;
+    }
+    .checklist li {
+      margin-bottom: 4px;
+      font-size: 9.6pt;
+    }
+    .sig-row td {
+      height: 46px;
+    }
+    .page-break {
+      page-break-before: always;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ENCABEZADO OFICIAL EPN FIS -->
+  <table class="epn-header">
+    <tr>
+      <td><img src="capturas/logo_epn_fis.png" alt="EPN FIS"></td>
+      <td class="hdr-right">
+        <div class="hdr-course">Tecnologías de Seguridad (ICCD643)</div>
+        <div class="hdr-sub">Proyecto grupal · Firewall con detección y prevención de intrusos: Suricata como IDS/IPS · Semanas 10 y 11</div>
+      </td>
+    </tr>
+  </table>
+
+  <div class="doc-kicker">INFORME DEL PROYECTO GRUPAL</div>
+  <div class="doc-title">Firewall con detección y prevención de intrusos: Suricata como IDS/IPS</div>
+
+  <!-- DATOS GENERALES -->
+  <table class="std">
+    <tr><td class="lbl">Asignatura</td><td>Tecnologías de Seguridad (ICCD643)</td></tr>
+    <tr><td class="lbl">Equipo</td><td><strong>Grupo 6 (G6)</strong></td></tr>
+    <tr><td class="lbl">Punto de partida</td><td>Firewall perimetral con DMZ en <code>nftables</code> (Semana 10: WAN <code>ens33</code> <code>192.168.153.129</code>, LAN <code>ens37</code> <code>192.168.16.0/24</code>, DMZ <code>ens38</code> <code>172.16.6.0/24</code>)</td></tr>
+    <tr><td class="lbl">Docente</td><td>Ing. Henry Marcelo Recalde, MSc.</td></tr>
+    <tr><td class="lbl">Periodo académico</td><td>2026-B</td></tr>
+    <tr><td class="lbl">Defensa</td><td>Jueves 10/12/2026, máximo 10 minutos</td></tr>
+    <tr><td class="lbl">Entregable</td><td><code>G6_S11_IDS.zip</code></td></tr>
+  </table>
+
+  <h2>Integrantes y roles</h2>
+  <table class="std">
+    <thead>
+      <tr>
+        <th style="width:7%;">N.º</th>
+        <th style="width:26%;">Apellidos y nombres</th>
+        <th style="width:29%;">Correo institucional</th>
+        <th style="width:38%;">Rol</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>1</td><td>Guaman Santiago</td><td><code>santiago.guaman@epn.edu.ec</code></td><td>Integrador y coordinador</td></tr>
+      <tr><td>2</td><td>Lugmaña Leonardo</td><td><code>leonardo.lugmana@epn.edu.ec</code></td><td>Autor de reglas y analista de pruebas y alertas</td></tr>
+      <tr><td>3</td><td>Benavides Jake</td><td><code>jake.benavides@epn.edu.ec</code></td><td>Responsable del IPS</td></tr>
+    </tbody>
+  </table>
+  <p style="font-size:8.8pt; color:#4B5563;"><em>Nota de distribución para 3 integrantes: el autor de reglas asume también el análisis de pruebas y alertas, conforme a la guía del proyecto.</em></p>
+
+  <h2>Plan de la defensa (máximo 10 minutos)</h2>
+  <table class="std">
+    <thead>
+      <tr>
+        <th style="width:58%;">Parte</th>
+        <th style="width:27%;">Presenta</th>
+        <th style="width:15%;">Tiempo</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>Diseño: dónde escucha Suricata, en qué modo y por qué</td><td>Santiago Guaman</td><td>2 min</td></tr>
+      <tr><td>Reglas propias: dos explicadas campo por campo</td><td>Leonardo Lugmaña</td><td>2 min</td></tr>
+      <tr><td>Demostración: 2 pruebas elegidas por el comité, una bloqueada por el IPS con el portal respondiendo</td><td>Jake Benavides y Santiago Guaman</td><td>4 min</td></tr>
+      <tr><td>Preguntas del comité a un integrante al azar</td><td>Todos</td><td>2 min</td></tr>
+    </tbody>
+  </table>
+
+  <!-- SECCIÓN 1: UBICACIÓN Y MODO -->
+  <h1 class="page-break">1. Ubicación y modo &nbsp;(2 puntos)</h1>
+  <div class="resp"><strong>Responsable:</strong> Santiago Guaman (Integrador y coordinador)</div>
+
+  <div class="diagram-box">
+    <svg viewBox="0 0 760 280" width="100%" xmlns="http://www.w3.org/2000/svg" style="font-family: Calibri, Segoe UI, Arial, sans-serif;">
+      <!-- WAN -->
+      <rect x="8" y="35" width="175" height="125" rx="6" fill="#FEF5E7" stroke="#92400E" stroke-width="1.8"/>
+      <text x="95" y="55" text-anchor="middle" font-size="11" font-weight="bold" fill="#92400E">ZONA WAN (VMnet8)</text>
+      <text x="95" y="69" text-anchor="middle" font-size="8.8" fill="#78350F">192.168.153.0/24</text>
+      <rect x="20" y="80" width="151" height="68" rx="5" fill="#FFFFFF" stroke="#92400E"/>
+      <text x="95" y="99" text-anchor="middle" font-size="10" font-weight="bold" fill="#1B2430">Equipo Externo (Windows)</text>
+      <text x="95" y="114" text-anchor="middle" font-size="9" fill="#334155">192.168.153.1</text>
+      <text x="95" y="130" text-anchor="middle" font-size="8.2" fill="#64748B">Lanza ataques HTTP / Escaneos</text>
+
+      <!-- FIREWALL + SURICATA IPS -->
+      <rect x="215" y="15" width="320" height="248" rx="8" fill="#E8F0F8" stroke="#1F4E79" stroke-width="2.2"/>
+      <text x="375" y="36" text-anchor="middle" font-size="11.8" font-weight="bold" fill="#1F4E79">FIREWALL + SURICATA IPS (fw-g6)</text>
+      <text x="375" y="50" text-anchor="middle" font-size="8.8" fill="#334155">Ubuntu 26.04 · nftables + Suricata 8.0.3 (NFQUEUE 0)</text>
+
+      <!-- Interfaces -->
+      <rect x="228" y="62" width="138" height="32" rx="4" fill="#FFFFFF" stroke="#92400E"/>
+      <text x="297" y="75" text-anchor="middle" font-size="8.5" font-weight="bold" fill="#92400E">WAN (ens33)</text>
+      <text x="297" y="88" text-anchor="middle" font-size="8.5" fill="#1B2430">192.168.153.129</text>
+
+      <rect x="384" y="62" width="138" height="32" rx="4" fill="#FFFFFF" stroke="#991B1B"/>
+      <text x="453" y="75" text-anchor="middle" font-size="8.5" font-weight="bold" fill="#991B1B">DMZ (ens38)</text>
+      <text x="453" y="88" text-anchor="middle" font-size="8.5" fill="#1B2430">172.16.6.1</text>
+
+      <!-- Flujo NFQUEUE -->
+      <rect x="232" y="106" width="286" height="46" rx="5" fill="#FEF2F2" stroke="#991B1B" stroke-width="1.5"/>
+      <text x="375" y="122" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#991B1B">1. table inet ips (forward, prioridad -10)</text>
+      <text x="375" y="137" text-anchor="middle" font-size="8.6" fill="#1B2430">ens33 ↔ ens38 → queue num 0 bypass → Suricata -q 0</text>
+      <text x="375" y="148" text-anchor="middle" font-size="8" fill="#991B1B">Veredicto en vivo: ACCEPT (tráfico sano) o DROP (XSS, CMDi, .env)</text>
+
+      <rect x="232" y="162" width="286" height="40" rx="5" fill="#FFFFFF" stroke="#1F4E79" stroke-width="1.2"/>
+      <text x="375" y="178" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#1F4E79">2. table inet filtro (forward, prioridad 0)</text>
+      <text x="375" y="193" text-anchor="middle" font-size="8.5" fill="#334155">Política drop · Solo 80/443 a DMZ · DMZ → LAN bloqueado</text>
+
+      <rect x="285" y="212" width="180" height="38" rx="4" fill="#FFFFFF" stroke="#166534"/>
+      <text x="375" y="227" text-anchor="middle" font-size="8.5" font-weight="bold" fill="#166534">LAN (ens37): 192.168.16.1</text>
+      <text x="375" y="241" text-anchor="middle" font-size="8" fill="#334155">Admin: 192.168.16.10 (SSH autorizado)</text>
+
+      <!-- DMZ -->
+      <rect x="570" y="35" width="180" height="125" rx="6" fill="#FDECEC" stroke="#991B1B" stroke-width="1.8"/>
+      <text x="660" y="55" text-anchor="middle" font-size="11" font-weight="bold" fill="#991B1B">ZONA DMZ (RED_DMZ_G6)</text>
+      <text x="660" y="69" text-anchor="middle" font-size="8.8" fill="#7F1D1D">172.16.6.0/24</text>
+      <rect x="582" y="80" width="156" height="68" rx="5" fill="#FFFFFF" stroke="#991B1B"/>
+      <text x="660" y="99" text-anchor="middle" font-size="10" font-weight="bold" fill="#1B2430">web-dmz-g6 (Portal)</text>
+      <text x="660" y="114" text-anchor="middle" font-size="9" fill="#334155">172.16.6.10 · nginx</text>
+      <text x="660" y="130" text-anchor="middle" font-size="8.2" fill="#991B1B">HTTP 80 y HTTPS 443</text>
+
+      <!-- LAN -->
+      <rect x="570" y="178" width="180" height="82" rx="6" fill="#E7F6EC" stroke="#166534" stroke-width="1.5"/>
+      <text x="660" y="196" text-anchor="middle" font-size="10.2" font-weight="bold" fill="#166534">ZONA LAN (192.168.16.0/24)</text>
+      <text x="660" y="214" text-anchor="middle" font-size="9" fill="#1B2430">cliente-lan-g6 (192.168.16.10)</text>
+      <text x="660" y="232" text-anchor="middle" font-size="8.2" fill="#166534">Aislada de la DMZ (FW-DMZ-LAN)</text>
+
+      <!-- Flechas -->
+      <line x1="183" y1="95" x2="215" y2="80" stroke="#92400E" stroke-width="2.2"/>
+      <line x1="535" y1="80" x2="570" y2="95" stroke="#991B1B" stroke-width="2.2"/>
+      <line x1="465" y1="231" x2="570" y2="225" stroke="#166534" stroke-width="2"/>
+    </svg>
+    <div class="fig-cap">Figura 1. Diagrama con el firewall (fw-g6), las tres zonas y el punto de inspección de Suricata en modo IPS (cola NFQUEUE 0 entre ens33 y ens38).</div>
+  </div>
+
+  <table class="std">
+    <thead>
+      <tr>
+        <th style="width:32%;">Comparación (mismo escaneo de puertos 1–30)</th>
+        <th style="width:34%;">Suricata en la interfaz WAN (<code>ens33</code>)</th>
+        <th style="width:34%;">Suricata en la interfaz DMZ (<code>ens38</code>)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="lbl">Alertas generadas</td>
+        <td><strong>10 alertas</strong> de escaneo TCP SYN (<code>sid:1000016</code>) + todas las alertas HTTP (<code>1000010</code>–<code>1000015</code>).</td>
+        <td><strong>0 alertas</strong> de escaneo de puertos (el firewall los descartó antes); solo alertas del tráfico HTTP permitido (<code>sid:1000014</code>).</td>
+      </tr>
+      <tr>
+        <td class="lbl">IP de destino que aparece en la alerta</td>
+        <td><code>192.168.153.129</code> (IP WAN del firewall, antes del DNAT).</td>
+        <td><code>172.16.6.10</code> (IP real del servidor web en la DMZ, después del DNAT).</td>
+      </tr>
+      <tr>
+        <td class="lbl">Figura</td>
+        <td>Figura 2</td>
+        <td>Figura 3</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="capture-box">
+    <img src="capturas/fig02_wan_alertas.jpg" alt="Alertas en WAN">
+    <div class="fig-cap">Figura 2. Alertas con Suricata escuchando en la interfaz WAN (ens33): se detectan los 10 eventos de escaneo SYN hacia 192.168.153.129 y las reglas HTTP.</div>
+  </div>
+  <div class="capture-box">
+    <img src="capturas/fig03_dmz_alertas.png" alt="Alertas en DMZ">
+    <div class="fig-cap">Figura 3. Alertas con Suricata escuchando en la interfaz DMZ (ens38): el escaneo de puertos no llega a la DMZ y sqlmap aparece con destino 172.16.6.10:80.</div>
+  </div>
+
+  <h2>Decisión del equipo</h2>
+  <p>
+    En fase de monitoreo inicial (<strong>modo IDS</strong>), la interfaz <strong>WAN (<code>ens33</code>)</strong> permite observar reconocimiento externo (como escaneos de puertos hacia <code>192.168.153.129</code>). Para producción y protección activa del portal elegimos operar en <strong>modo IPS en línea mediante <code>nftables queue num 0 bypass</code> en el tránsito <code>ens33 ↔ ens38</code> (prioridad <code>-10</code>)</strong>: así Suricata inspecciona únicamente el tráfico que realmente va dirigido a la DMZ (reduciendo ruido de puertos ya cerrados por el firewall), ve la IP destino real tras el DNAT (<code>172.16.6.10</code>) y bloquea ataques de capa 7 (XSS, inyección de comandos y acceso a <code>.env</code>) antes de que alcancen a <code>nginx</code>.
+  </p>
+
+  <!-- SECCIÓN 2: INSTALACIÓN Y CONFIGURACIÓN -->
+  <h1 class="page-break">2. Instalación y configuración &nbsp;(3 puntos)</h1>
+  <div class="resp"><strong>Responsable:</strong> Santiago Guaman (Integrador y coordinador)</div>
+
+  <table class="std">
+    <thead>
+      <tr>
+        <th style="width:40%;">Elemento</th>
+        <th style="width:60%;">Valor configurado</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td class="lbl">Versión de Suricata</td><td><code>Suricata version 8.0.3 RELEASE</code> (instalado junto con <code>jq 1.8.1</code> y <code>libnetfilter-queue1</code>)</td></tr>
+      <tr><td class="lbl"><code>HOME_NET</code></td><td><code>"[172.16.6.0/24,192.168.153.129]"</code> (subred DMZ + IP WAN del firewall)</td></tr>
+      <tr><td class="lbl">Interfaz (modo IDS) / Cola (modo IPS)</td><td>Modo IDS: <code>-i ens33</code> (WAN) y <code>-i ens38</code> (DMZ) · Modo IPS: <code>-q 0</code> (cola NFQUEUE 0)</td></tr>
+      <tr><td class="lbl">Reglas públicas cargadas (<code>suricata-update</code>)</td><td>Emerging Threats Open: <strong>69 697 reglas totales</strong> (<strong>53 718 habilitadas</strong>) en <code>/var/lib/suricata/rules/suricata.rules</code></td></tr>
+      <tr><td class="lbl">Archivo de reglas propias</td><td><code>/etc/suricata/rules/local.rules</code> (7 reglas propias del Grupo 6, <code>sid:1000010</code>–<code>1000016</code>)</td></tr>
+    </tbody>
+  </table>
+
+  <div class="capture-box">
+    <img src="capturas/fig04_suricata_yaml.png" alt="suricata.yaml">
+    <div class="fig-cap">Figura 4. Fragmento de /etc/suricata/suricata.yaml con HOME_NET y rule-files (suricata.rules y local.rules).</div>
+  </div>
+  <div class="capture-box">
+    <img src="capturas/fig05_suricata_T.png" alt="suricata -T">
+    <div class="fig-cap">Figura 5. Validación de configuración y reglas con sudo suricata -T sin errores ni advertencias.</div>
+  </div>
+  <div class="capture-box">
+    <img src="capturas/fig06_suricata_update.jpg" alt="suricata-update">
+    <div class="fig-cap">Figura 6. Salida de sudo suricata-update mostrando 69 697 reglas públicas cargadas (53 718 habilitadas).</div>
+  </div>
+
+  <!-- SECCIÓN 3: REGLAS PROPIAS -->
+  <h1 class="page-break">3. Reglas propias &nbsp;(4 puntos)</h1>
+  <div class="resp"><strong>Responsable:</strong> Leonardo Lugmaña (Autor de reglas)</div>
+  <p>
+    Se escribieron <strong>7 reglas originales del Grupo 6</strong> (ninguna copiada de los ejemplos de la guía), numeradas desde <code>sid:1000010</code>, con mensajes descriptivos en español y <strong>3 reglas de tipo <code>drop</code></strong> para bloqueo activo en modo IPS.
+  </p>
+
+  <table class="std">
+    <thead>
+      <tr>
+        <th style="width:10%;">sid</th>
+        <th style="width:9%;">Acción</th>
+        <th style="width:27%;">Qué detecta</th>
+        <th style="width:25%;">Buffer u opción clave</th>
+        <th style="width:29%;">Prueba que la activa</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td><code>1000010</code></td><td><span class="badge-drop">drop</span></td><td>Intento de Cross-Site Scripting (XSS) con etiqueta <code>&lt;script</code></td><td><code>http.uri.raw; content:"&lt;script"; nocase;</code></td><td><code>curl "http://192.168.153.129/?q=&lt;script&gt;alert(1)&lt;/script&gt;"</code></td></tr>
+      <tr><td><code>1000011</code></td><td><span class="badge-drop">drop</span></td><td>Inyección de comandos del sistema operativo (<code>;whoami</code>, <code>|id</code>, <code>;cat</code>)</td><td><code>http.uri.raw; pcre:"/(\;|\||%3B|%7C)\s*(whoami|id|cat|uname)/i";</code></td><td><code>curl "http://192.168.153.129/?cmd=;whoami"</code></td></tr>
+      <tr><td><code>1000012</code></td><td><span class="badge-drop">drop</span></td><td>Intento de lectura de archivo sensible de configuración (<code>/.env</code>)</td><td><code>http.uri; content:"/.env"; nocase;</code></td><td><code>curl "http://192.168.153.129/.env"</code></td></tr>
+      <tr><td><code>1000013</code></td><td><span class="badge-alert">alert</span></td><td>Inyección SQL booleana clásica (<code>' OR 1=1</code>) en parámetros GET</td><td><code>http.uri; pcre:"/(\x27|%27)\s*or\s+1\s*=\s*1/i";</code></td><td><code>curl "http://192.168.153.129/?user=admin%27%20OR%201=1--"</code></td></tr>
+      <tr><td><code>1000014</code></td><td><span class="badge-alert">alert</span></td><td>Uso de herramienta automatizada de explotación SQL (<code>sqlmap</code>)</td><td><code>http.user_agent; content:"sqlmap"; nocase;</code></td><td><code>curl -A "sqlmap/1.7" "http://192.168.153.129/"</code></td></tr>
+      <tr><td><code>1000015</code></td><td><span class="badge-alert">alert</span></td><td>Acceso a ruta administrativa <code>/admin</code> (ajustada en <code>rev:2</code>)</td><td><code>http.uri; content:"/admin"; startswith; nocase;</code></td><td><code>curl "http://192.168.153.129/admin"</code></td></tr>
+      <tr><td><code>1000016</code></td><td><span class="badge-alert">alert</span></td><td>Escaneo rápido de puertos TCP SYN (≥ 15 paquetes en 5 s)</td><td><code>flags:S,12; threshold:type threshold, track by_src, count 15, seconds 5;</code></td><td>Conexión paralela a puertos <code>1..30</code> hacia <code>192.168.153.129</code></td></tr>
+    </tbody>
+  </table>
+
+  <h2>Texto de las reglas (<code>/etc/suricata/rules/local.rules</code>)</h2>
+  <pre>drop http any any -> $HOME_NET any (msg:"G6-IPS Bloqueo de intento de XSS (&lt;script&gt;) en URI"; flow:established,to_server; http.uri.raw; content:"&lt;script"; nocase; classtype:web-application-attack; sid:1000010; rev:1;)
+drop http any any -> $HOME_NET any (msg:"G6-IPS Bloqueo de inyeccion de comandos OS en URI"; flow:established,to_server; http.uri.raw; pcre:"/(\;|\||%3B|%7C)\s*(whoami|id|cat|uname)/i"; classtype:web-application-attack; sid:1000011; rev:1;)
+drop http any any -> $HOME_NET any (msg:"G6-IPS Bloqueo de acceso a archivo sensible (.env)"; flow:established,to_server; http.uri; content:"/.env"; nocase; classtype:web-application-attack; sid:1000012; rev:1;)
+alert http any any -> $HOME_NET any (msg:"G6-IDS Posible inyeccion SQL booleana (OR 1=1) en URI"; flow:established,to_server; http.uri; pcre:"/(\x27|%27)\s*or\s+1\s*=\s*1/i"; classtype:web-application-attack; sid:1000013; rev:1;)
+alert http any any -> $HOME_NET any (msg:"G6-IDS Herramienta de explotacion web sqlmap detectada"; flow:established,to_server; http.user_agent; content:"sqlmap"; nocase; classtype:web-application-activity; sid:1000014; rev:1;)
+alert http any any -> $HOME_NET any (msg:"G6-IDS Intento de acceso a ruta administrativa (/admin)"; flow:established,to_server; http.uri; content:"/admin"; startswith; nocase; classtype:attempted-admin; sid:1000015; rev:2;)
+alert tcp any any -> $HOME_NET any (msg:"G6-IDS Escaneo rapido de puertos TCP SYN detectado"; flags:S,12; threshold:type threshold, track by_src, count 15, seconds 5; classtype:attempted-recon; sid:1000016; rev:1;)</pre>
+
+  <h2>Explicación de dos reglas, campo por campo</h2>
+  <ul>
+    <li><strong>Regla <code>sid:1000010</code> (bloqueo XSS):</strong> Acción <code>drop</code> (descarta el paquete en modo IPS y genera alerta). Encabezado <code>http any any -> $HOME_NET any</code> (tráfico HTTP desde cualquier origen hacia nuestra red protegida). <code>msg</code> define el mensaje en español en <code>fast.log</code> y <code>eve.json</code>. <code>flow:established,to_server</code> exige una sesión TCP establecida en sentido cliente → servidor. <code>http.uri.raw</code> selecciona el buffer de la URI sin normalizar para evitar evasiones; <code>content:"&lt;script"; nocase;</code> busca la cadena sin distinguir mayúsculas. <code>classtype:web-application-attack</code> asigna prioridad 1; <code>sid:1000010; rev:1;</code> identifica de forma única la firma y su revisión.</li>
+    <li><strong>Regla <code>sid:1000015</code> (ruta administrativa, ajustada en <code>rev:2</code>):</strong> Acción <code>alert</code> (registra sin bloquear). Encabezado <code>http any any -> $HOME_NET any</code>. <code>flow:established,to_server</code> limita la inspección a peticiones HTTP legítimas al servidor. <code>http.uri</code> inspecciona la URI normalizada; <code>content:"/admin"; startswith; nocase;</code> obliga a que la coincidencia esté exactamente al inicio de la ruta (<code>startswith</code>), eliminando falsos positivos con palabras como «administración» en medio de la URL. <code>classtype:attempted-admin</code> clasifica el evento con prioridad 1; <code>sid:1000015; rev:2;</code> documenta la versión afinada de la regla.</li>
+  </ul>
+
+  <!-- SECCIÓN 4: MODO IPS -->
+  <h1 class="page-break">4. Modo IPS &nbsp;(4 puntos)</h1>
+  <div class="resp"><strong>Responsable:</strong> Jake Benavides (Responsable del IPS)</div>
+
+  <table class="std">
+    <thead>
+      <tr>
+        <th style="width:45%;">Comprobación</th>
+        <th style="width:43%;">Resultado</th>
+        <th style="width:12%;">Figura</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td class="lbl">Cadena con <code>queue</code> en <code>firewall.nft</code> (prioridad y <code>bypass</code>)</td><td><code>table inet ips → chain forward_ips</code> en <code>hook forward priority -10</code> con <code>queue flags bypass to 0</code> para <code>ens33 ↔ ens38</code>.</td><td>Figura 7</td></tr>
+      <tr><td class="lbl">Suricata escuchando la cola (<code>suricata -q 0</code>)</td><td>Motor iniciado en modo IPS (<code>RX: 1 W: 2 TX: 1 FM: 1 FR: 1 Engine started</code>) recibiendo paquetes NFQUEUE.</td><td>Figura 8</td></tr>
+      <tr><td class="lbl">Tráfico normal del portal con el IPS activo</td><td>HTTP 80 respondió <code>200</code>, HTTPS 443 respondió <code>200</code> y <code>/noticias-administracion.html</code> respondió <code>200</code> sin alertas.</td><td>Figura 8</td></tr>
+      <tr><td class="lbl">Ataque bloqueado por reglas <code>drop</code></td><td>XSS (<code>1000010</code>), CMDi (<code>1000011</code>) y <code>.env</code> (<code>1000012</code>) dieron <code>000</code> (timeout) con <code>[Drop]</code> y <code>"action":"blocked"</code> en <code>eve.json</code>.</td><td>Figura 9</td></tr>
+      <tr><td class="lbl">Comportamiento con Suricata detenido, con <code>bypass</code></td><td>Con <code>suricata -q 0</code> detenido, <code>curl http://192.168.153.129/</code> devolvió <code>BYPASS_OK=200</code> (tráfico continúa sin inspección).</td><td>Figura 8 / 9</td></tr>
+    </tbody>
+  </table>
+
+  <div class="capture-box">
+    <img src="capturas/fig07_nft_ips.png" alt="nft list table inet ips">
+    <div class="fig-cap">Figura 7. Cadena forward_ips en nftables con prioridad -10 y queue flags bypass to 0 entre ens33 (WAN) y ens38 (DMZ).</div>
+  </div>
+  <div class="capture-box">
+    <img src="capturas/fig08_ips_pruebas_portal.jpg" alt="Pruebas en Modo IPS">
+    <div class="fig-cap">Figura 8. Pruebas en vivo con Suricata en modo IPS (-q 0): el portal normal responde 200 OK mientras XSS, CMDi y .env son bloqueados (000).</div>
+  </div>
+  <div class="capture-box">
+    <img src="capturas/fig09_ips_blocked_json.jpg" alt="Bloqueo en fast.log y alertas.json">
+    <div class="fig-cap">Figura 9. Ataques bloqueados con marca [Drop] en fast.log y campo "action":"blocked" en alertas.json (eve.json).</div>
+  </div>
+
+  <!-- SECCIÓN 5: PRUEBAS Y ANÁLISIS DE ALERTAS -->
+  <h1 class="page-break">5. Pruebas y análisis de alertas &nbsp;(2 puntos)</h1>
+  <div class="resp"><strong>Responsable:</strong> Leonardo Lugmaña y Santiago Guaman</div>
+  <p>
+    Se ejecutaron <strong>10 pruebas desde la WAN</strong> (<code>192.168.153.1</code>) contra la IP WAN del firewall (<code>192.168.153.129</code>) comparando su comportamiento en modo IDS y en modo IPS.
+  </p>
+
+  <table class="std">
+    <thead>
+      <tr>
+        <th style="width:4%;">N.º</th>
+        <th style="width:36%;">Ataque simulado / prueba (comando desde WAN)</th>
+        <th style="width:12%;">Regla esperada</th>
+        <th style="width:24%;">Resultado en IDS (<code>-i ens33</code>)</th>
+        <th style="width:24%;">Resultado en IPS (<code>-q 0</code>)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>1</td><td>Tráfico normal HTTP: <code>curl http://192.168.153.129/</code></td><td>Ninguna</td><td><code>200 OK</code> · 0 alertas</td><td><code>200 OK</code> · 0 alertas</td></tr>
+      <tr><td>2</td><td>Tráfico normal HTTPS: <code>curl -k https://192.168.153.129/</code></td><td>Ninguna</td><td><code>200 OK</code> · 0 alertas</td><td><code>200 OK</code> · 0 alertas</td></tr>
+      <tr><td>3</td><td>Falso positivo: <code>curl http://192.168.153.129/noticias-administracion.html</code></td><td><code>1000015</code> (solo en <code>rev:1</code>)</td><td><code>200 OK</code> · <strong>disparó FP</strong> (<code>rev:1</code>)</td><td><code>200 OK</code> · <strong>0 alertas</strong> (<code>rev:2</code>)</td></tr>
+      <tr><td>4</td><td>Ruta admin real: <code>curl http://192.168.153.129/admin</code></td><td><code>1000015</code> (<code>rev:2</code>)</td><td><code>404</code> · alerta <code>allowed</code></td><td><code>404</code> · alerta <code>allowed</code> (<code>rev:2</code>)</td></tr>
+      <tr><td>5</td><td>XSS: <code>curl "http://192.168.153.129/?q=&lt;script&gt;alert(1)&lt;/script&gt;"</code></td><td><code>1000010</code> (<code>drop</code>)</td><td><code>200 OK</code> · alerta <code>[wDrop]</code></td><td><strong><code>000</code> (BLOQUEADO)</strong> · <code>[Drop]</code> / <code>blocked</code></td></tr>
+      <tr><td>6</td><td>Inyección OS: <code>curl "http://192.168.153.129/?cmd=;whoami"</code></td><td><code>1000011</code> (<code>drop</code>)</td><td><code>200 OK</code> · alerta <code>[wDrop]</code></td><td><strong><code>000</code> (BLOQUEADO)</strong> · <code>[Drop]</code> / <code>blocked</code></td></tr>
+      <tr><td>7</td><td>Archivo <code>.env</code>: <code>curl "http://192.168.153.129/.env"</code></td><td><code>1000012</code> (<code>drop</code>)</td><td><code>404</code> · alerta <code>[wDrop]</code></td><td><strong><code>000</code> (BLOQUEADO)</strong> · <code>[Drop]</code> / <code>blocked</code></td></tr>
+      <tr><td>8</td><td>SQLi booleana: <code>curl "http://192.168.153.129/?user=admin%27%20OR%201=1--"</code></td><td><code>1000013</code> (<code>alert</code>)</td><td><code>200 OK</code> · alerta <code>allowed</code></td><td><code>200 OK</code> · alerta <code>allowed</code></td></tr>
+      <tr><td>9</td><td>Escáner <code>sqlmap</code>: <code>curl -A "sqlmap/1.7" http://192.168.153.129/</code></td><td><code>1000014</code> + ET SCAN</td><td><code>200 OK</code> · alerta <code>allowed</code></td><td><code>200 OK</code> · alerta <code>allowed</code></td></tr>
+      <tr><td>10</td><td>XSS sobre TLS: <code>curl -k "https://192.168.153.129/?q=&lt;script&gt;alert(1)&lt;/script&gt;"</code></td><td>Ninguna (cifrado)</td><td><code>200 OK</code> · 0 alertas HTTP</td><td><code>200 OK</code> · 0 alertas HTTP</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Resumen de alertas</h2>
+  <div class="capture-box">
+    <img src="capturas/fig10_jq_conteo.jpg" alt="Conteo con jq sobre eve.json">
+    <div class="fig-cap">Figura 10. Conteo de alertas por acción y firma con jq sobre eve.json (6 alertas propias —3 blocked y 3 allowed— más 3 de Emerging Threats).</div>
+  </div>
+
+  <h2>Falso positivo encontrado y ajustado</h2>
+  <table class="std">
+    <thead>
+      <tr>
+        <th style="width:32%;">Dato</th>
+        <th style="width:68%;">Descripción</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td class="lbl">Regla que lo produjo</td><td><code>sid:1000015 rev:1</code> — <code>alert http any any -> $HOME_NET any (... http.uri; content:"admin"; nocase; ...)</code></td></tr>
+      <tr><td class="lbl">Tráfico legítimo que la activó</td><td>Un usuario legítimo visitando la página pública <code>http://192.168.153.129/noticias-administracion.html</code> (HTTP 200): la subcadena <code>admin</code> dentro de <code>administracion</code> disparó la alerta falsamente.</td></tr>
+      <tr><td class="lbl">Ajuste realizado</td><td>Se actualizó a <code>rev:2</code> cambiando <code>content:"admin";</code> por <code>content:"/admin"; startswith; nocase;</code> para exigir que la URI comience explícitamente por la ruta administrativa <code>/admin</code>.</td></tr>
+      <tr><td class="lbl">Comprobación de que sigue detectando el ataque</td><td>Al repetir las pruebas en modo IPS, <code>/noticias-administracion.html</code> devolvió <code>200</code> con <strong>0 alertas</strong>, mientras <code>/admin</code> siguió generando <code>[1:1000015:2] G6-IDS Intento de acceso a ruta administrativa (/admin)</code>.</td></tr>
+    </tbody>
+  </table>
+
+  <!-- SECCIÓN 6: PREGUNTAS DE ANÁLISIS -->
+  <h1 class="page-break">6. Preguntas de análisis &nbsp;(2 puntos, junto con secciones 7 y 8)</h1>
+  <ol>
+    <li><strong>Pongan Suricata a escuchar primero en la interfaz WAN y después en la de la DMZ, y lancen el mismo escaneo de puertos. ¿Por qué cambian las alertas? ¿Qué ubicación eligieron y por qué?</strong><br>
+    En la interfaz WAN (<code>ens33</code>) Suricata ve todo el tráfico crudo que llega de Internet antes de que el firewall aplique filtrado y DNAT, por lo que detectó 10 alertas de escaneo TCP SYN (<code>sid:1000016</code>) dirigidas a <code>192.168.153.129</code>. En la interfaz DMZ (<code>ens38</code>) no apareció ninguna alerta de escaneo porque <code>nftables</code> descartó los puertos distintos a 80/443 antes de reenviarlos, y el tráfico permitido mostró ya la IP privada <code>172.16.6.10</code>. Elegimos operar en modo IPS sobre la cola <code>NFQUEUE 0</code> en el flujo <code>ens33 ↔ ens38</code> para enfocar la inspección profunda en el tráfico que realmente alcanza el portal y bloquear ataques de capa 7 sin saturar el motor con tráfico ya rechazado.</li>
+
+    <li><strong>¿Qué riesgo agrega el modo IPS que no tiene el IDS? ¿Qué hace la opción <code>bypass</code> de <code>queue</code> y qué pasa con el tráfico si Suricata se detiene?</strong><br>
+    El modo IPS coloca a Suricata <em>en línea</em> en la ruta de cada paquete, introduciendo dos riesgos que el IDS pasivo no tiene: latencia adicional y convertirse en un punto único de fallo (o bloquear usuarios legítimos ante un falso positivo en una regla <code>drop</code>). La opción <code>bypass</code> en <code>queue num 0 bypass</code> configura un comportamiento <em>fail-open</em>: si el proceso de Suricata se detiene o se satura, el kernel deja continuar los paquetes sin inspección, lo que verificamos obteniendo <code>BYPASS_OK=200</code> con Suricata apagado. Sin <code>bypass</code> (<em>fail-close</em>), al detenerse Suricata la cola se bloquea y todo el tráfico entre WAN y DMZ se descarta, dejando el portal inaccesible.</li>
+
+    <li><strong>El portal también responde por HTTPS. ¿Qué puede ver Suricata de una conexión TLS y qué no puede ver? ¿Sus reglas de HTTP detectarían el mismo ataque enviado por el puerto 443?</strong><br>
+    En una conexión TLS (puerto 443), Suricata solo puede observar los metadatos en claro del saludo inicial (<em>TLS handshake</em>): dirección IP, puerto, versión de TLS, el nombre de servidor solicitado (SNI), el certificado del servidor y la huella JA3/JA4. No puede leer la URI, los encabezados HTTP, las cookies ni el cuerpo de la petición porque viajan cifrados. Lo comprobamos en la prueba 10 enviando el mismo ataque XSS por HTTPS (<code>https://192.168.153.129/?q=&lt;script&gt;alert(1)&lt;/script&gt;</code>): el servidor respondió <code>200</code> y ninguna regla HTTP se activó; para inspeccionarlo haría falta terminación TLS en un proxy inverso o WAF antes del servidor.</li>
+
+    <li><strong>Describan el falso positivo que encontraron: qué regla lo produjo, por qué y cómo la ajustaron sin dejar de detectar el ataque.</strong><br>
+    La regla <code>sid:1000015 rev:1</code> buscaba la subcadena <code>content:"admin"; nocase;</code> en cualquier posición de <code>http.uri</code> para alertar sobre accesos al panel administrativo. Al consultar la página pública legítima <code>/noticias-administracion.html</code>, la palabra «administración» contenía <code>admin</code> y generó una falsa alerta en modo IDS. Ajustamos la firma a <code>rev:2</code> reemplazando el patrón por <code>content:"/admin"; startswith; nocase;</code>, exigiendo que la URI inicie exactamente con <code>/admin</code>; al reejecutar las pruebas en modo IPS, la página de noticias devolvió <code>200</code> sin alertas mientras <code>/admin</code> siguió disparando <code>[1:1000015:2]</code>.</li>
+
+    <li><strong>El firewall descarta según la política; el IDS/IPS, según firmas. Den un ataque que solo detecta el firewall, uno que solo detecta Suricata y uno que no detecta ninguno de los dos.</strong><br>
+    Un intento de movimiento lateral desde la DMZ hacia un puerto de la LAN (como SSH a <code>192.168.16.10:22</code>) lo detiene únicamente el firewall (regla <code>FW-DMZ-LAN</code>) por política de red, sin que necesite firma maliciosa. Un ataque XSS (<code>&lt;script&gt;</code>) o inyección de comandos (<code>;whoami</code>) por HTTP puerto 80 lo detecta y bloquea únicamente Suricata, porque para el firewall es tráfico válido hacia un puerto permitido. Finalmente, una inyección SQL o XSS enviada dentro de una conexión HTTPS cifrada (puerto 443) o un ataque de día cero sin firma conocida sobre tráfico autorizado no lo detecta ninguno de los dos, requiriendo un WAF tras la terminación TLS.</li>
+  </ol>
+
+  <!-- SECCIÓN 7: TRABAJO DEL EQUIPO -->
+  <h1>7. Trabajo del equipo</h1>
+  <table class="std">
+    <thead>
+      <tr>
+        <th style="width:22%;">Integrante</th>
+        <th style="width:26%;">Rol</th>
+        <th style="width:52%;">Tareas realizadas</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>Santiago Guaman</strong></td><td>Integrador y coordinador</td><td>Instalación de Suricata 8.0.3 y <code>jq</code>, actualización de reglas Emerging Threats (<code>suricata-update</code>), ajuste de <code>HOME_NET</code> y <code>suricata.yaml</code>, configuración de HTTP/HTTPS en <code>nginx</code>, comparativa WAN (<code>ens33</code>) vs DMZ (<code>ens38</code>) y recolección de capturas y evidencias.</td></tr>
+      <tr><td><strong>Leonardo Lugmaña</strong></td><td>Autor de reglas y analista de pruebas y alertas</td><td>Diseño y redacción de las 7 reglas propias en <code>local.rules</code> (<code>sid:1000010</code>–<code>1000016</code>), diseño de la matriz de 10 pruebas, análisis de <code>fast.log</code> y <code>eve.json</code> con <code>jq</code>, detección y ajuste del falso positivo (<code>sid:1000015 rev:2</code>) y consolidación del informe.</td></tr>
+      <tr><td><strong>Jake Benavides</strong></td><td>Responsable del IPS</td><td>Integración de <code>table inet ips</code> con <code>queue num 0 bypass</code> (prioridad <code>-10</code>) en <code>firewall.nft</code>, validación de flujo legítimo con <code>suricata -q 0</code> activo, verificación de bloqueo real de reglas <code>drop</code> y prueba de continuidad con <code>bypass</code> al detener Suricata.</td></tr>
+    </tbody>
+  </table>
+
+  <!-- SECCIÓN 8: CONCLUSIONES -->
+  <h1>8. Conclusiones</h1>
+  <p>
+    La integración de Suricata 8.0.3 en modo IDS y posteriormente en modo IPS junto al firewall <code>nftables</code> demostró la necesidad de combinar control perimetral por política (capas 3 y 4) con inspección profunda por firmas (capa 7). Comprobamos experimentalmente cómo la ubicación del sensor cambia por completo la visibilidad de escaneos y direcciones IP antes y después del DNAT, y cómo pasar de IDS (<code>[wDrop]</code>) a IPS mediante <code>NFQUEUE</code> permite bloquear en vivo XSS, inyección de comandos y acceso a <code>.env</code> sin interrumpir el portal legítimo. Asimismo, ajustar un falso positivo real (<code>sid:1000015 rev:2</code>) y validar la ceguera de las reglas HTTP frente a HTTPS (puerto 443) evidenció la importancia del afinamiento continuo y de la defensa en profundidad.
+  </p>
+
+  <!-- SECCIÓN 9: DECLARACIÓN DE USO DE IA -->
+  <h1>9. Declaración de uso de inteligencia artificial</h1>
+  <p>
+    Se utilizó un asistente de inteligencia artificial como apoyo para verificar sintaxis de reglas de Suricata (<code>pcre</code>, buffers <code>http.uri.raw</code> y <code>startswith</code>), revisar la integración de <code>NFQUEUE</code> en <code>nftables</code> y estructurar la presentación del informe. Toda la instalación, configuración en las máquinas virtuales del Grupo 6, ejecución de pruebas en modo IDS e IPS y captura de registros reales (<code>fast.log</code>, <code>alertas.json</code> y las 10 figuras) fueron realizadas y comprobadas directamente por el equipo.
+  </p>
+
+  <!-- LISTA DE VERIFICACIÓN -->
+  <h2>Lista de verificación antes de subir <code>G6_S11_IDS.zip</code></h2>
+  <ul class="checklist">
+    <li>☑ &nbsp;<code>G6_S11_Informe.pdf</code> (este documento completo con las 10 figuras, reglas, pruebas y respuestas)</li>
+    <li>☑ &nbsp;<code>local.rules</code> (las 7 reglas propias del Grupo 6 con <code>sid:1000015 rev:2</code> ajustada)</li>
+    <li>☑ &nbsp;<code>firewall.nft</code> (conjunto de reglas completo con <code>table inet ips</code> y <code>queue num 0 bypass</code>)</li>
+    <li>☑ &nbsp;<code>fast.log</code> y <code>alertas.json</code> (alertas reales de las pruebas, solo eventos <code>event_type=="alert"</code>)</li>
+  </ul>
+
+  <!-- FIRMAS DE CONFORMIDAD -->
+  <h2>Firmas de conformidad de los integrantes</h2>
+  <table class="std">
+    <thead>
+      <tr>
+        <th style="width:50%;">Nombre</th>
+        <th style="width:50%;">Firma</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr class="sig-row">
+        <td style="vertical-align: middle;">Santiago Guaman</td>
+        <td style="text-align: center; vertical-align: middle;"><img src="capturas/firma_santiago.png" alt="Firma Santiago Guaman" style="max-height: 44px; max-width: 180px;"></td>
+      </tr>
+      <tr class="sig-row">
+        <td style="vertical-align: middle;">Jake Benavides</td>
+        <td style="text-align: center; vertical-align: middle;"><img src="capturas/firma_jake.png" alt="Firma Jake Benavides" style="max-height: 34px; max-width: 200px;"></td>
+      </tr>
+      <tr class="sig-row">
+        <td style="vertical-align: middle;">Leonardo Lugmaña</td>
+        <td style="text-align: center; vertical-align: middle;"><img src="capturas/firma_leonardo.png" alt="Firma Leonardo Lugmaña" style="max-height: 44px; max-width: 160px;"></td>
+      </tr>
+    </tbody>
+  </table>
+
+</body>
+</html>
